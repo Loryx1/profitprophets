@@ -1,0 +1,285 @@
+---
+/**
+ * Terminanfrage. Sendet per fetch an site.formEndpoint (public/kontakt.php).
+ * Erfolg wird nur angezeigt, wenn der Server ausdrücklich {"ok": true} meldet.
+ * Ohne JavaScript: normaler POST mit Weiterleitung auf /kontakt/danke/.
+ */
+import { site, topics } from '../data/site';
+import Icon from './Icon.astro';
+---
+<form class="cform" action={site.formEndpoint} method="post" novalidate data-cform>
+  <div class="cform__grid">
+    <div class="field">
+      <label for="f-vorname">Vorname</label>
+      <input id="f-vorname" name="vorname" type="text" autocomplete="given-name" required maxlength="80" aria-describedby="f-vorname-err" />
+      <p class="field__error" id="f-vorname-err" data-error></p>
+    </div>
+    <div class="field">
+      <label for="f-nachname">Nachname</label>
+      <input id="f-nachname" name="nachname" type="text" autocomplete="family-name" required maxlength="80" aria-describedby="f-nachname-err" />
+      <p class="field__error" id="f-nachname-err" data-error></p>
+    </div>
+    <div class="field">
+      <label for="f-email">E-Mail-Adresse</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-describedby="f-email-err" />
+      <p class="field__error" id="f-email-err" data-error></p>
+    </div>
+    <div class="field">
+      <label for="f-telefon">Telefonnummer <span class="field__opt">optional</span></label>
+      <input id="f-telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" pattern="[0-9 +()\/\-]{6,40}" aria-describedby="f-telefon-err" />
+      <p class="field__error" id="f-telefon-err" data-error></p>
+    </div>
+    <div class="field field--wide">
+      <label for="f-anliegen">Worum geht es?</label>
+      <div class="select">
+        <select id="f-anliegen" name="anliegen" required aria-describedby="f-anliegen-err">
+          <option value="">Bitte wählen</option>
+          {topics.map((t) => <option value={t.id}>{t.title}</option>)}
+          <option value="erstgespraech">Erst einmal kennenlernen</option>
+          <option value="bestandskunde">Ich bin bereits Kundin oder Kunde</option>
+          <option value="sonstiges">Etwas anderes</option>
+        </select>
+      </div>
+      <p class="field__error" id="f-anliegen-err" data-error></p>
+    </div>
+    <fieldset class="field field--wide cform__slot">
+      <legend>Wunschtermin <span class="field__opt">optional</span></legend>
+      <div class="cform__slot-row">
+        <div class="field">
+          <label for="f-datum" class="field__sub">Tag</label>
+          <input id="f-datum" name="wunschtermin" type="date" aria-describedby="f-datum-err" />
+          <p class="field__error" id="f-datum-err" data-error></p>
+        </div>
+        <div class="field">
+          <label for="f-zeit" class="field__sub">Tageszeit</label>
+          <div class="select">
+            <select id="f-zeit" name="tageszeit">
+              <option value="">egal</option>
+              <option value="vormittag">Vormittag</option>
+              <option value="nachmittag">Nachmittag</option>
+              <option value="abend">Abend</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+    <div class="field field--wide">
+      <label for="f-nachricht">Ihre Nachricht</label>
+      <textarea id="f-nachricht" name="nachricht" rows="6" required maxlength="5000" aria-describedby="f-nachricht-hint f-nachricht-err"></textarea>
+      <p class="field__hint" id="f-nachricht-hint">Ein paar Sätze genügen. Bitte keine Vertragsnummern oder Kontodaten.</p>
+      <p class="field__error" id="f-nachricht-err" data-error></p>
+    </div>
+
+    <!-- Spamschutz: Feld bleibt für Menschen unsichtbar und leer -->
+    <div class="cform__hp" aria-hidden="true">
+      <label for="f-website">Website</label>
+      <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="t" value="" data-ts />
+
+    <div class="field field--wide field--check">
+      <input id="f-datenschutz" name="datenschutz" type="checkbox" value="ja" required aria-describedby="f-datenschutz-err" />
+      <label for="f-datenschutz">
+        Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert und verwendet werden. Details in der <a href="/datenschutz/">Datenschutzerklärung</a>.
+      </label>
+      <p class="field__error" id="f-datenschutz-err" data-error></p>
+    </div>
+  </div>
+
+  <div class="cform__footer">
+    <button class="btn btn--dark cform__submit" type="submit" data-submit>
+      <span data-submit-label>Anfrage senden</span>
+      <Icon name="arrow" />
+    </button>
+    <p class="cform__required muted">Alle Felder ohne „optional“ sind Pflichtfelder.</p>
+  </div>
+
+  <div class="cform__status" role="status" aria-live="polite" tabindex="-1" data-status></div>
+</form>
+
+<style>
+  .cform {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .cform__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 1.5rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    min-width: 0;
+  }
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+  fieldset.field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field label,
+  .field legend {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    padding: 0;
+  }
+  .field__sub {
+    font-weight: 500 !important;
+    color: var(--ink-muted);
+  }
+  .field__opt {
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  .field input:not([type='checkbox']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid rgb(31 42 36 / 0.28);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: max(16px, 1rem);
+    caret-color: var(--linen-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    appearance: none;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--linen-ink);
+    box-shadow: 0 0 0 3px rgb(36 55 46 / 0.18);
+  }
+  .field [aria-invalid='true'] {
+    border-color: #a3242e !important;
+  }
+  .select {
+    position: relative;
+  }
+  .select::after {
+    content: '';
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 1.5px solid var(--ink-muted);
+    border-bottom: 1.5px solid var(--ink-muted);
+    translate: 0 -70%;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+  .select select {
+    padding-right: 2.5rem;
+  }
+  .cform__slot-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 0.4rem;
+  }
+  .field__hint {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  .field__error {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #9a1f2a;
+  }
+  .field__error:empty {
+    display: none;
+  }
+  .field--check {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-items: start;
+  }
+  .field--check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--linen-ink);
+  }
+  .field--check label {
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+  }
+  .field--check label a {
+    color: var(--linen-ink);
+  }
+  .field--check .field__error {
+    grid-column: 2;
+  }
+  .cform__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .cform__required {
+    font-size: 0.875rem;
+  }
+  .cform__submit[aria-busy='true'] {
+    cursor: progress;
+    opacity: 0.75;
+  }
+  .cform__status:empty {
+    display: none;
+  }
+  .cform__status {
+    padding: 1.25rem 1.5rem;
+    border-radius: 2px;
+    outline: none;
+  }
+  .cform__status[data-kind='ok'] {
+    background: var(--album);
+    color: var(--on-dark);
+  }
+  .cform__status[data-kind='error'] {
+    background: #f6e3e3;
+    color: #6e1620;
+    border: 1px solid rgb(154 31 42 / 0.35);
+  }
+  .cform__status strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+  @media (max-width: 40rem) {
+    .cform__grid,
+    .cform__slot-row {
+      grid-template-columns: 1fr;
+    }
+    .cform__submit {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { initContactForm } from '../scripts/form';
+  initContactForm();
+</script>

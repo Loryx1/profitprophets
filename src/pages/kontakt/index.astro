@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+const c = site.contact;
+---
+<Base title="Kontakt und Terminanfrage" description="Fragen Sie unverbindlich ein erstes Gespräch an. Wir melden uns persönlich bei Ihnen.">
+  <PageIntro
+    title="Lassen Sie uns sprechen."
+    lede="Schreiben Sie uns ein paar Zeilen, wir melden uns persönlich. Lieber direkt? Rufen Sie einfach an."
+  />
+
+  <section class="tissue tissue--sheet section on-light" aria-labelledby="anfrage-title">
+    <div class="wrap contact">
+      <div id="anfrage" class="contact__form">
+        <h2 id="anfrage-title" class="h2">Terminanfrage</h2>
+        <p class="muted contact__intro">Unverbindlich. Wir nutzen Ihre Angaben nur, um Ihnen zu antworten.</p>
+        <ContactForm />
+      </div>
+
+      <aside class="contact__aside" aria-label="Direkter Kontakt">
+        <div class="contact__card">
+          <h2 class="h3">Direkt erreichen</h2>
+          <ul class="contact__list">
+            <li><Icon name="phone" /><span>{c.phoneHref ? <a href={c.phoneHref}>{c.phone}</a> : <span class="ph">{c.phone}</span>}</span></li>
+            <li><Icon name="mail" /><span>{c.emailHref ? <a href={c.emailHref}>{c.email}</a> : <span class="ph">{c.email}</span>}</span></li>
+            <li><Icon name="pin" /><span><span class="ph">{c.street}</span><br /><span class="ph">{c.city}</span></span></li>
+            <li><Icon name="clock" /><span class="ph">{c.hours}</span></li>
+          </ul>
+          {site.booking.url ? (
+            <a class="btn contact__booking" href={site.booking.url} rel="noopener" target="_blank"><Icon name="calendar" />{site.booking.label}</a>
+          ) : (
+            <p class="contact__booking-ph"><span class="ph">[Optional: Link zur Online-Terminbuchung]</span></p>
+          )}
+        </div>
+
+        <div class="contact__next">
+          <h2 class="h3">Was danach passiert</h2>
+          <ol>
+            <li><span class="inscription">Zuerst</span> lesen wir Ihre Nachricht persönlich.</li>
+            <li><span class="inscription">Dann</span> melden wir uns und schlagen einen Termin vor.</li>
+            <li><span class="inscription">Beim Treffen</span> lernen wir uns in Ruhe kennen, ohne Verpflichtung.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-xl) clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+  .contact__form {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .contact__intro {
+    margin: 0.75rem 0 var(--space-l);
+  }
+  .contact__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: var(--space-l);
+  }
+  .contact__card {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--rule-light);
+  }
+  .contact__list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-muted);
+  }
+  .contact__list li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+  .contact__list a {
+    color: var(--ink);
+  }
+  .contact__list :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--linen-ink);
+  }
+  .contact__booking-ph {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+  .contact__next ol {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .contact__next .inscription {
+    color: var(--linen-ink);
+    font-size: 1.0625rem;
+  }
+  @media (max-width: 60rem) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+    .contact__aside {
+      position: static;
+    }
+  }
+</style>

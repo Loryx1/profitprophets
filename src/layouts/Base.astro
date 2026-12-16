@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DraftBar from '../components/DraftBar.astro';
+import serifFont from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wght-normal.woff2?url';
+import sansFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Intro-Animation nur auf der Startseite. */
+  intro?: boolean;
+}
+const { title, description = site.description, intro = false } = Astro.props;
+const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {site.draft && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1b1918" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline define:vars={{ intro }}>
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var n = navigator, low = (n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 2);
+        if (intro && !low && !sessionStorage.getItem('introSeen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('intro-running');
+          // Sicherheitsnetz, falls das Intro-Script nicht lädt
+          setTimeout(function () {
+            if (d.classList.contains('intro-running')) {
+              d.classList.remove('intro-running');
+              document.dispatchEvent(new CustomEvent('intro:done'));
+            }
+          }, 8000);
+        }
+      } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+    {site.draft && <DraftBar />}
+    <Header />
+    <main id="inhalt" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <slot name="end" />
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      import { initMotion } from '../scripts/motion';
+      initReveal();
+      initMotion();
+    </script>
+  </body>
+</html>

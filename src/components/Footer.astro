@@ -1,0 +1,179 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+const year = new Date().getFullYear();
+const c = site.contact;
+---
+<footer class="site-footer linen linen--deep">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Wordmark tone="light" />
+        <p class="site-footer__note">Drei Menschen, ein Team. Wir begleiten Sie bei Vermögensaufbau, Vorsorge und Absicherung.</p>
+        <span class="ph">[Logo folgt]</span>
+      </div>
+
+      <nav aria-label="Seiten">
+        <h2 class="site-footer__title">Seiten</h2>
+        <ul>
+          {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="site-footer__title">Kontakt</h2>
+        <ul class="site-footer__contact">
+          <li><Icon name="phone" />{c.phoneHref ? <a href={c.phoneHref}>{c.phone}</a> : <span class="ph">{c.phone}</span>}</li>
+          <li><Icon name="mail" />{c.emailHref ? <a href={c.emailHref}>{c.email}</a> : <span class="ph">{c.email}</span>}</li>
+          <li><Icon name="pin" /><span><span class="ph">{c.street}</span><br /><span class="ph">{c.city}</span></span></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="site-footer__title">Folgen</h2>
+        <ul class="site-footer__social">
+          {site.social.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href} rel="noopener" target="_blank"><Icon name={s.label === 'Instagram' ? 'instagram' : 'linkedin'} />{s.label}</a>
+              ) : (
+                <span class="site-footer__disabled"><Icon name={s.label === 'Instagram' ? 'instagram' : 'linkedin'} />{s.label} <span class="ph">[Link folgt]</span></span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__duty">
+      <p><strong>Pflichtangaben:</strong> <span class="ph">[Erlaubnis nach Gewerbeordnung, Registrierungsnummer im Vermittlerregister, zuständige Kammer – Angaben folgen und werden rechtlich geprüft]</span></p>
+    </div>
+
+    <div class="site-footer__base">
+      <p>© {year} <span>{site.name}</span></p>
+      <ul>
+        {site.legal.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-xl) var(--space-l);
+    font-size: 0.9375rem;
+  }
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: var(--space-l);
+  }
+  .site-footer__brand {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .site-footer__note {
+    max-width: 30ch;
+    color: var(--on-linen-muted);
+  }
+  .site-footer__title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.125rem;
+    margin-bottom: 0.75rem;
+    color: var(--paper);
+  }
+  .site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--on-linen-muted);
+    transition: color 0.2s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer a:hover {
+      color: var(--paper);
+      text-decoration: underline;
+    }
+  }
+  .site-footer__contact li,
+  .site-footer__social li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding-block: 0.6rem;
+    color: var(--on-linen-muted);
+  }
+  .site-footer__contact :global(svg),
+  .site-footer__social :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--on-linen-muted);
+  }
+  .site-footer__social li {
+    padding-block: 0;
+  }
+  .site-footer__social a,
+  .site-footer__disabled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+  }
+  .site-footer__social a :global(svg),
+  .site-footer__disabled :global(svg) {
+    margin-top: 0;
+  }
+  .site-footer .ph {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .site-footer__duty {
+    margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    color: var(--on-linen-muted);
+    font-size: 0.8125rem;
+    max-width: 90ch;
+  }
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: var(--space-m);
+    color: var(--on-linen-muted);
+    font-size: 0.875rem;
+  }
+  .site-footer__base ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  @media (max-width: 60rem) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 30rem) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

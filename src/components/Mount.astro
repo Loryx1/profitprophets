@@ -1,0 +1,41 @@
+---
+/**
+ * Eingeklebtes Foto mit Fotoecken. Ohne Bild erscheint eine getönte
+ * Silhouette mit Beschriftung („Porträt folgt“), damit klar bleibt,
+ * dass hier ein echtes Foto hinkommt.
+ */
+import { Image } from 'astro:assets';
+
+interface Props {
+  photo?: ImageMetadata | null;
+  alt: string;
+  label?: string;
+  tilt?: number;
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  reveal?: boolean;
+  index?: number;
+  class?: string;
+  /** Parallax-Faktor (nur Desktop) */
+  speed?: number;
+  /** wird beim Scrollen auf die Seite gelegt */
+  drop?: boolean;
+}
+const { photo, alt, label = 'Porträt folgt', tilt = 0, ratio = '4 / 5', sizes = '(min-width: 64rem) 30vw, 80vw', eager = false, reveal = true, index = 0, class: className, speed, drop = false } = Astro.props;
+---
+<figure class:list={['mount', className]} style={`--tilt:${tilt}deg; --i:${index}`} data-reveal={reveal && !drop ? 'mount' : undefined} data-speed={speed} data-drop={drop ? '' : undefined}>
+  <div class="mount__print">
+    <div class="mount__image" style={`aspect-ratio:${ratio}`}>
+      {photo ? (
+        <Image src={photo} alt={alt} sizes={sizes} widths={[360, 560, 800, 1100]} loading={eager ? 'eager' : 'lazy'} />
+      ) : (
+        <div class="portrait-ph" role="img" aria-label={`Platzhalter: ${alt}`}>
+          <span class="portrait-ph__label inscription">{label}</span>
+        </div>
+      )}
+    </div>
+    <span class="mount__corners" aria-hidden="true"></span>
+  </div>
+  <slot />
+</figure>

@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { topics } from '../data/site';
+---
+<Base title="Leistungen" description="Vermögensaufbau, Zukunftsplanung, Absicherung, Altersvorsorge und langfristige Begleitung: die Themen, bei denen wir Sie persönlich unterstützen.">
+  <PageIntro
+    title="Themen, die Ihr Leben begleiten"
+    lede="Sie müssen keine Fachbegriffe kennen. Erzählen Sie uns, was gerade ansteht, und wir sortieren gemeinsam, was dazugehört."
+  />
+
+  <section class="tissue tissue--sheet section on-light" aria-label="Unsere Themen">
+    <div class="wrap services">
+      <nav class="services__index" aria-label="Themen auf dieser Seite">
+        <p class="services__index-title inscription">Auf dieser Seite</p>
+        <ul>
+          {topics.map((t) => <li><a href={`#${t.id}`}>{t.title}</a></li>)}
+        </ul>
+        <p class="services__note muted"><span class="ph">[Vorläufig: Themen und Texte mit dem Team abstimmen]</span></p>
+      </nav>
+
+      <div class="services__list">
+        {topics.map((t) => (
+          <article id={t.id} class="service" aria-labelledby={`${t.id}-title`}>
+            <h2 id={`${t.id}-title`} class="h2" data-reveal="lines">{t.title}</h2>
+            <p class="service__moment inscription" data-reveal>{t.moment}</p>
+            <div class="prose service__body" data-reveal>
+              {t.details.map((d) => <p set:html={d.replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>')} />)}
+            </div>
+            <div class="service__questions" data-reveal>
+              <h3 class="service__q-title">Fragen, die wir gemeinsam klären</h3>
+              <ul>
+                {t.questions.map((q) => <li>{q}</li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Nicht sicher, wo Sie anfangen sollen?" text="Das müssen Sie auch nicht. Im ersten Gespräch finden wir gemeinsam heraus, welches Thema für Sie gerade wichtig ist." />
+</Base>
+
+<style>
+  .services {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: var(--space-l) clamp(2rem, 6vw, 7rem);
+    align-items: start;
+  }
+  .services__index {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .services__index-title {
+    font-size: 1.0625rem;
+    color: var(--linen-ink);
+  }
+  .services__index ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--rule-light);
+  }
+  .services__index a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 1rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    text-decoration: none;
+    color: var(--ink-muted);
+    transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .services__index a:hover {
+      color: var(--ink);
+      border-left-color: var(--linen-ink);
+    }
+  }
+  .services__note {
+    font-size: var(--step--1);
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+  .services__list {
+    display: grid;
+  }
+  .service {
+    display: grid;
+    gap: 1rem;
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--rule-light);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .service:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .service__moment {
+    font-size: var(--step-1);
+    color: var(--linen-ink);
+  }
+  .service__body {
+    color: var(--ink);
+  }
+  .service__questions {
+    margin-top: 0.75rem;
+    padding: var(--space-m);
+    background: var(--paper);
+    max-width: var(--measure);
+  }
+  .service__q-title {
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-bottom: 0.6rem;
+  }
+  .service__questions ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-muted);
+  }
+  .service__questions li + li {
+    margin-top: 0.35rem;
+  }
+  .service__questions li::marker {
+    color: var(--linen-ink);
+  }
+  @media (max-width: 52rem) {
+    .services {
+      grid-template-columns: 1fr;
+    }
+    .services__index {
+      position: static;
+    }
+  }
+</style>

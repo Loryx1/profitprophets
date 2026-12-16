@@ -1,0 +1,621 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Intro from '../components/Intro.astro';
+import { site, team, topics, process, testimonials, faq } from '../data/site';
+
+const c = site.contact;
+const statement = 'Geld ist selten nur Geld. Dahinter stehen Pläne, Sorgen und Menschen, die Ihnen wichtig sind. Deshalb fangen wir bei Ihnen an und nicht bei einem Produkt.';
+const roomNames = ['Start', 'Team', 'Haltung', 'Themen', 'Ablauf', 'Stimmen', 'Kontakt'];
+---
+<Base title={`${site.name} – Vermögen aufbauen, Zukunft planen, gut abgesichert`} intro>
+  <Intro slot="end" />
+
+  <div class="rooms" data-rooms>
+    <nav class="rooms__dots" aria-label="Räume dieser Seite" data-room-dots>
+      {roomNames.map((n, i) => <button type="button" class="rooms__dot" data-room-dot={i} aria-label={`Zum Raum ${n}`}><span>{n}</span></button>)}
+    </nav>
+
+    <!-- Raum 1 -->
+    <section class="room room--black" data-room aria-labelledby="r1-title" data-hold-for-intro>
+      <div class="room__inner room__inner--center">
+        <h1 id="r1-title" class="room__mega" data-reveal="lines">Was später zählt, beginnt mit einem <em>guten Gespräch</em>.</h1>
+        <p class="room__lede" data-reveal style="--i:2">Drei Menschen begleiten Sie bei Vermögensaufbau, Vorsorge und Absicherung. Persönlich, verständlich, über viele Jahre.</p>
+        <div class="room__actions" data-reveal style="--i:3">
+          <a class="btn" href="/kontakt/#anfrage">Erstgespräch anfragen <Icon name="arrow" /></a>
+        </div>
+        <p class="room__hint" aria-hidden="true">Scrollen <Icon name="arrow-down" /></p>
+      </div>
+    </section>
+
+    <!-- Raum 2: Team -->
+    <section id="team" class="room room--linen" data-room aria-labelledby="r2-title">
+      <div class="room__inner room__inner--center">
+        <h2 id="r2-title" class="room__big">Drei Menschen. Keine Institution.</h2>
+        <div class="trio">
+          {team.map((m) => (
+            <figure class="trio__person">
+              <div class="trio__print" role="img" aria-label={`Platzhalter: Porträt von ${m.name}`}><span class="inscription">Porträt folgt</span></div>
+              <figcaption><span class="trio__name">{m.name}</span><span class="trio__role">{m.role}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <a class="link" href="/ueber-uns/">Das Team kennenlernen <Icon name="arrow" /></a>
+      </div>
+    </section>
+
+    <!-- Raum 3: Haltung -->
+    <section class="room room--cream" data-room aria-labelledby="r3-title">
+      <div class="room__inner room__inner--center">
+        <h2 id="r3-title" class="visually-hidden">Unsere Haltung</h2>
+        <p class="room__statement" data-room-words>
+          <span class="visually-hidden">{statement}</span>
+          <span aria-hidden="true">{statement.split(' ').map((w) => <><span class="rw">{w}</span>{' '}</>)}</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Raum 4: Themen als Walze -->
+    <section class="room room--black" data-room aria-labelledby="r4-title">
+      <div class="room__inner reel-room">
+        <h2 id="r4-title" class="reel-room__title">Worum es bei Ihnen gerade geht</h2>
+        <div class="reel" data-reel>
+          <div class="reel__window" aria-hidden="true"></div>
+          <ul class="reel__list" role="list" data-reel-list>
+            {topics.map((t) => (
+              <li class="reel__item" data-reel-item>
+                <a href={`/leistungen/#${t.id}`} class="reel__link">
+                  <span class="reel__name">{t.title}</span>
+                  <span class="reel__moment inscription">{t.moment}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="reel-room__detail" aria-live="polite">
+          {topics.map((t, i) => <p class:list={['reel-room__summary', i === 0 && 'is-active']} data-reel-summary>{t.summary}</p>)}
+          <a class="link" href="/leistungen/">Alle Themen <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Raum 5: Ablauf -->
+    <section class="room room--deep" data-room aria-labelledby="r5-title">
+      <div class="room__inner steps-room">
+        <h2 id="r5-title" class="room__big steps-room__title">So beginnt es</h2>
+        <ol class="steps-room__list" role="list" data-step-list>
+          {process.map((p, i) => (
+            <li class:list={['srs', i === 0 && 'is-active']} data-step>
+              <span class="srs__when inscription">{p.when}</span>
+              <h3 class="srs__title">{p.title}</h3>
+              <p class="srs__text">{p.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="steps-room__bar" aria-hidden="true"><span data-step-bar></span></div>
+      </div>
+    </section>
+
+    <!-- Raum 6: Stimmen -->
+    <section id="kundenstimmen" class="room room--cream" data-room aria-labelledby="r6-title">
+      <div class="room__inner room__inner--center">
+        <h2 id="r6-title" class="room__label">Was Kundinnen und Kunden sagen</h2>
+        <blockquote class="room__quote"><p>{testimonials[0].quote}</p></blockquote>
+        <p class="room__who">{testimonials[0].name} · {testimonials[0].context}</p>
+      </div>
+    </section>
+
+    <!-- Raum 7: Kontakt -->
+    <section class="room room--black" data-room aria-labelledby="r7-title">
+      <div class="room__inner room__inner--center">
+        <h2 id="r7-title" class="room__mega room__mega--close">Erzählen Sie uns, was Sie vorhaben.</h2>
+        <div class="room__actions">
+          <a class="btn" href="/kontakt/#anfrage">Termin anfragen <Icon name="arrow" /></a>
+        </div>
+        <ul class="room__contact">
+          <li><Icon name="phone" />{c.phoneHref ? <a href={c.phoneHref}>{c.phone}</a> : <span class="ph">{c.phone}</span>}</li>
+          <li><Icon name="mail" />{c.emailHref ? <a href={c.emailHref}>{c.email}</a> : <span class="ph">{c.email}</span>}</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fragen: normaler Bereich nach den Räumen -->
+  <section class="page-dark section sz-faq" aria-labelledby="faq-title">
+    <div class="wrap sz-faq__inner">
+      <h2 id="faq-title" class="h2" data-reveal="lines">Häufige Fragen</h2>
+      <div class="sz-faq__list">
+        {faq.map((f) => (
+          <details class="sz-faq__item">
+            <summary><span>{f.q}</span><Icon name="plus" class="sz-faq__icon" /></summary>
+            <div class="sz-faq__answer"><p>{f.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initRooms } from '../scripts/rooms';
+  initRooms();
+</script>
+
+<style>
+  .rooms {
+    position: relative;
+  }
+  .room {
+    position: relative;
+    min-height: calc(100svh - var(--header-h));
+    display: grid;
+    overflow: hidden;
+  }
+  .room--black {
+    background: var(--album-950);
+    color: var(--on-dark);
+  }
+  .room--linen {
+    background: var(--linen);
+    color: var(--paper);
+  }
+  .room--deep {
+    background: var(--linen-deep);
+    color: var(--paper);
+  }
+  .room--cream {
+    background: var(--tissue);
+    color: var(--ink);
+  }
+  .room__inner {
+    width: min(100% - 2 * var(--gutter), var(--max));
+    margin: auto;
+    padding-block: var(--space-l);
+  }
+  .room__inner--center {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-m);
+  }
+  .room__mega {
+    font-size: clamp(2.9rem, 1.2rem + 6.4vw, 7.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 13ch;
+  }
+  .room__mega em {
+    font-weight: 400;
+    color: var(--gold-soft);
+  }
+  .room__mega--close {
+    max-width: 12ch;
+  }
+  .room__lede {
+    font-size: var(--step-1);
+    color: var(--on-dark-muted);
+    max-width: 40ch;
+  }
+  .room__actions {
+    margin-top: 0.5rem;
+  }
+  .room__hint {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: var(--space-l);
+    font-size: 0.875rem;
+    color: var(--on-dark-muted);
+  }
+  .room__hint :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .room__big {
+    font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  /* Team */
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 13rem));
+    gap: clamp(0.75rem, 3vw, 2.5rem);
+    margin-block: var(--space-m);
+  }
+  .trio__person {
+    margin: 0;
+  }
+  .trio__print {
+    aspect-ratio: 3 / 4;
+    display: grid;
+    place-items: center;
+    border-radius: 999px 999px 4px 4px;
+    background: radial-gradient(90% 70% at 50% 40%, #6e2233 0%, #3f0f19 100%);
+    outline: 1px solid rgb(250 246 239 / 0.35);
+    outline-offset: 6px;
+    color: rgb(250 246 239 / 0.75);
+  }
+  .trio figcaption {
+    display: grid;
+    margin-top: 1rem;
+  }
+  .trio__name {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+  }
+  .trio__role {
+    font-size: 0.875rem;
+    color: var(--on-linen-muted);
+  }
+
+  /* Haltung */
+  .room__statement {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 1.1rem + 3.4vw, 4.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+  }
+  .rw {
+    transition: color 0.3s ease;
+  }
+  :global(html.has-motion) .room__statement .rw {
+    color: rgb(34 30 27 / 0.16);
+  }
+  :global(html.has-motion) .room__statement .rw.is-lit {
+    color: var(--ink);
+  }
+
+  /* Themen-Walze */
+  .reel-room {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: var(--gutter);
+    min-height: calc(100svh - var(--header-h) - 4rem);
+  }
+  .reel-room__title {
+    font-size: var(--step-2);
+    max-width: 10ch;
+  }
+  .reel {
+    position: relative;
+    height: min(66vh, 36rem);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+    mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+  }
+  .reel__window {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 9rem;
+    translate: 0 -50%;
+    border-block: 1px solid rgb(184 149 90 / 0.6);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .reel__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+  }
+  .reel__item {
+    height: 9rem;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    opacity: 0.25;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .reel__item.is-active {
+    opacity: 1;
+  }
+  .reel__link {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+  }
+  .reel__name {
+    font-family: var(--serif);
+    font-size: clamp(2.1rem, 1rem + 3.4vw, 4.2rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .reel__moment {
+    color: var(--gold-soft);
+    font-size: 1.0625rem;
+  }
+  .reel-room__detail {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    align-content: center;
+    min-height: 12rem;
+  }
+  .reel-room__summary {
+    grid-area: 1 / 1;
+    color: var(--on-dark-muted);
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition: opacity 0.4s var(--ease-out), translate 0.4s var(--ease-out);
+  }
+  .reel-room__summary.is-active {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .reel-room__detail .link {
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  /* Ablauf */
+  .steps-room {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-l) var(--gutter);
+    align-items: center;
+  }
+  .steps-room__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .srs {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 0.6rem;
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition: opacity 0.5s var(--ease-out), translate 0.6s var(--ease-out);
+  }
+  .srs.is-active {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .srs__when {
+    font-size: var(--step-1);
+    color: var(--gold-soft);
+  }
+  .srs__title {
+    font-size: var(--step-3);
+  }
+  .srs__text {
+    color: var(--on-linen-muted);
+    max-width: 40ch;
+  }
+  .steps-room__bar {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: rgb(250 246 239 / 0.2);
+  }
+  .steps-room__bar span {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    scale: 0.2 1;
+  }
+
+  /* Stimmen */
+  .room__label {
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--linen-ink);
+  }
+  .room__quote {
+    margin: 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem);
+    line-height: 1.1;
+    max-width: 20ch;
+  }
+  .room__who {
+    color: var(--ink-muted);
+  }
+
+  /* Kontakt */
+  .room__contact {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 2rem;
+    color: var(--on-dark-muted);
+  }
+  .room__contact li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .room__contact :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .room .ph {
+    background: rgb(184 149 90 / 0.22);
+  }
+
+  /* Raum-Punkte */
+  .rooms__dots {
+    display: none;
+  }
+  :global(html.has-motion) .rooms__dots {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right));
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 40;
+    display: grid;
+    gap: 0.35rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  :global(html.has-motion) .rooms__dots.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .rooms__dot {
+    position: relative;
+    width: 44px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .rooms__dot::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    background: transparent;
+    transition: background-color 0.3s ease, scale 0.3s var(--ease-out);
+  }
+  .rooms__dot.is-active::before {
+    background: var(--gold);
+    scale: 1.3;
+  }
+  .rooms__dot span {
+    position: absolute;
+    right: 100%;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--gold-soft);
+    opacity: 0;
+    translate: 4px 0;
+    transition: opacity 0.2s ease, translate 0.2s ease;
+  }
+  .rooms__dot:hover span,
+  .rooms__dot:focus-visible span {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Gestapelte Räume während der Zoomfahrt */
+  :global(html.has-motion) .rooms.is-staged {
+    height: calc(100svh - var(--header-h));
+  }
+  :global(html.has-motion) .rooms.is-staged .room {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    will-change: clip-path, transform;
+  }
+
+  @media (max-width: 52rem) {
+    .room__statement {
+      font-size: clamp(1.7rem, 7.2vw, 2.4rem);
+      max-width: 18ch;
+    }
+    .reel__name {
+      font-size: clamp(1.7rem, 8vw, 2.4rem);
+    }
+    :global(html.has-motion) .rooms__dots {
+      display: none;
+    }
+    .reel-room {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-content: center;
+    }
+    .reel-room__title {
+      max-width: none;
+      text-align: center;
+    }
+    .reel {
+      height: 46vh;
+    }
+    .reel__window,
+    .reel__item {
+      height: 7rem;
+    }
+    .reel-room__detail {
+      min-height: 8rem;
+      justify-items: center;
+      text-align: center;
+    }
+    .reel-room__detail .link {
+      justify-self: center;
+    }
+    .steps-room {
+      grid-template-columns: 1fr;
+      text-align: left;
+    }
+    .trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .trio__print .inscription {
+      font-size: 0.8rem;
+    }
+  }
+
+  /* Fragen */
+  .sz-faq {
+    background: var(--album-950);
+  }
+  .sz-faq__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-l) var(--gutter);
+    align-items: start;
+  }
+  .sz-faq__list {
+    border-top: 1px solid var(--rule-dark);
+  }
+  .sz-faq__item {
+    border-bottom: 1px solid var(--rule-dark);
+  }
+  .sz-faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.35rem;
+    min-height: 44px;
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sz-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .sz-faq__item summary :global(.sz-faq__icon) {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex: none;
+    color: var(--gold);
+    transition: rotate 0.35s var(--ease-out);
+  }
+  .sz-faq__item[open] summary :global(.sz-faq__icon) {
+    rotate: 45deg;
+  }
+  .sz-faq__answer {
+    padding-bottom: 1.5rem;
+    color: var(--on-dark-muted);
+    max-width: 58ch;
+  }
+  @media (max-width: 52rem) {
+    .sz-faq__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

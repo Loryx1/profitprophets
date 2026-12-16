@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Mount from '../components/Mount.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { team, values } from '../data/site';
+---
+<Base title="Über uns" description="Lernen Sie das Team kennen: drei Menschen, die Sie bei Vermögensaufbau, Vorsorge und Absicherung persönlich begleiten.">
+  <PageIntro
+    title="Drei Menschen. Ein gemeinsamer Anspruch."
+    lede="Wir arbeiten als kleines Team, weil wir unsere Kundinnen und Kunden kennen wollen. Hier stellen wir uns vor."
+  />
+
+  <section class="tissue tissue--sheet section on-light" aria-label="Das Team">
+    <div class="wrap people">
+      {team.map((m, i) => (
+        <article class:list={['person', i % 2 === 1 && 'person--flip']} aria-labelledby={`${m.id}-name`}>
+          <Mount class="person__photo" photo={m.photo} alt={`Porträt von ${m.name}`} tilt={i % 2 ? 1.4 : -1.6} sizes="(min-width: 52rem) 34vw, 86vw">
+            <figcaption class="inscription person__caption">{m.caption}</figcaption>
+          </Mount>
+          <div class="person__text">
+            <h2 id={`${m.id}-name`} class="h2" data-reveal="lines">{m.name}</h2>
+            <p class="person__role">{m.role}</p>
+            <p class="person__focus inscription" data-reveal>{m.focus}</p>
+            <div class="prose person__bio" data-reveal>
+              {m.bio.map((p) => <p>{p}</p>)}
+            </div>
+            <ul class="person__contact" data-reveal>
+              <li><Icon name="phone" />{m.phone ? <a href={`tel:${m.phone.replace(/\s/g, '')}`}>{m.phone}</a> : <span class="ph">[Direktwahl, optional]</span>}</li>
+              <li><Icon name="mail" />{m.email ? <a href={`mailto:${m.email}`}>{m.email}</a> : <span class="ph">[Persönliche E-Mail, optional]</span>}</li>
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section beliefs-band" aria-labelledby="werte-title">
+    <div class="wrap beliefs">
+      <div class="beliefs__head">
+        <h2 id="werte-title" class="h2" data-reveal="lines">Warum wir das machen</h2>
+        <div class="prose beliefs__motivation" data-reveal>
+          <p>Viele Menschen schieben das Thema Geld vor sich her, weil es kompliziert wirkt oder weil sie schlechte Erfahrungen gemacht haben. Wir wollen, dass Sie nach einem Gespräch mit uns klarer sehen als vorher.</p>
+          <p><span class="ph">[Gemeinsame Motivation und Geschichte des Teams in eigenen Worten ergänzen: Wie haben Sie sich gefunden, was treibt Sie an?]</span></p>
+        </div>
+      </div>
+      <dl class="beliefs__list">
+        {values.map((v, i) => (
+          <div class="beliefs__row" data-reveal style={`--i:${i}`}>
+            <dt class="h3">{v.title}</dt>
+            <dd>{v.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .people {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .person {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-l) clamp(2rem, 6vw, 7rem);
+    align-items: center;
+  }
+  .person--flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .person--flip :global(.person__photo) {
+    order: 2;
+  }
+  .person :global(.mount) {
+    --corner-color: var(--gold-soft);
+  }
+  .person__caption {
+    font-size: 1.0625rem;
+    color: var(--ink-muted);
+  }
+  .person__text {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+  .person__role {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--linen-ink);
+  }
+  .person__focus {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .person__bio {
+    margin-top: 0.5rem;
+    color: var(--ink);
+  }
+  .person__contact {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    padding: 1rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-light);
+    width: 100%;
+    color: var(--ink-muted);
+  }
+  .person__contact li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 44px;
+  }
+  .person__contact :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--linen-ink);
+  }
+  @media (max-width: 52rem) {
+    .person,
+    .person--flip {
+      grid-template-columns: 1fr;
+    }
+    .person--flip :global(.person__photo) {
+      order: 0;
+    }
+    .person :global(.person__photo) {
+      max-width: 22rem;
+    }
+  }
+
+  .beliefs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-l) var(--gutter);
+    align-items: start;
+  }
+  .beliefs__head {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .beliefs-band {
+    background: var(--mist);
+    color: var(--ink);
+  }
+  .beliefs-band .h2 {
+    color: var(--fir);
+  }
+  .beliefs__motivation {
+    color: var(--ink-muted);
+  }
+  .beliefs .ph {
+    background: rgb(36 55 46 / 0.08);
+  }
+  .beliefs__list {
+    margin: 0;
+  }
+  .beliefs__row {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--rule-light);
+  }
+  .beliefs__row:last-child {
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .beliefs__row dd {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 52rem) {
+    .beliefs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

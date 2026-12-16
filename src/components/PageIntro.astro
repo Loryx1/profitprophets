@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+  lede?: string;
+  id?: string;
+}
+const { title, lede, id = 'page-title' } = Astro.props;
+---
+<section class="page-intro page-soft" aria-labelledby={id}>
+  <div class="wrap page-intro__inner">
+    <h1 id={id} class="display" data-reveal="lines" set:html={title} />
+    {lede && <p class="lede page-intro__lede" data-reveal style="--i:1">{lede}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .page-intro {
+    padding-block: clamp(3rem, 2rem + 5vw, 6.5rem) calc(var(--space-xl) + var(--space-l));
+  }
+  .page-intro__inner {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .page-intro h1 {
+    max-width: 16ch;
+  }
+  .page-intro__lede {
+    color: var(--ink-muted);
+    max-width: 46ch;
+  }
+</style>

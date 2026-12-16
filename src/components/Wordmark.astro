@@ -1,0 +1,35 @@
+---
+import { site } from '../data/site';
+interface Props { tone?: 'dark' | 'light' }
+const { tone = 'dark' } = Astro.props;
+---
+<a href="/" class:list={['wordmark', `wordmark--${tone}`]}>
+  <span class="wordmark__name">{site.name}</span>
+  <span class="wordmark__claim">{site.claim}</span>
+</a>
+<style>
+  .wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-decoration: none;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .wordmark__name {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .wordmark__claim {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+  .wordmark--light .wordmark__claim {
+    color: var(--on-linen-muted);
+  }
+</style>

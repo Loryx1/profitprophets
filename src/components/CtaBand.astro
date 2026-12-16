@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+interface Props { title?: string; text?: string }
+const { title = 'Lernen wir uns kennen.', text = 'Ein erstes Gespräch ist der einfachste Schritt. Sie erzählen, wir hören zu, danach entscheiden Sie in Ruhe.' } = Astro.props;
+---
+<section class="cta-band section--tight" aria-labelledby="cta-title">
+  <div class="wrap cta-band__inner">
+    <div class="cta-band__text">
+      <h2 id="cta-title" class="h2" data-reveal="lines">{title}</h2>
+      <p data-reveal style="--i:1">{text}</p>
+    </div>
+    <a class="btn" href="/kontakt/#anfrage" data-reveal style="--i:2">Termin anfragen <Icon name="arrow" /></a>
+  </div>
+</section>
+<style>
+  .cta-band {
+    background: linear-gradient(to bottom, var(--tissue), var(--sand));
+    color: var(--ink);
+  }
+  .cta-band .h2 {
+    color: var(--fir);
+  }
+  .cta-band__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-m) var(--space-l);
+    align-items: center;
+  }
+  .cta-band__text {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .cta-band__text p {
+    color: var(--ink-muted);
+    max-width: 52ch;
+  }
+  @media (max-width: 52rem) {
+    .cta-band__inner {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+/**
+ * Intro: 3D-Sparschwein (three.js), siehe src/scripts/three/intro3d.ts.
+ * Dieses Bauteil liefert nur den Schleier und den Überspringen-Button.
+ * Läuft nur, wenn der Kopf-Script `intro-running` gesetzt hat.
+ */
+---
+<div class="intro" data-intro aria-hidden="true"></div>
+<button class="intro__skip" type="button" data-intro-skip>Intro überspringen</button>
+
+<style>
+  .intro,
+  .intro__skip {
+    display: none;
+  }
+  :global(html.intro-running) .intro,
+  .intro.is-active {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    cursor: pointer;
+    background: radial-gradient(70% 60% at 50% 48%, #2a2522 0%, var(--album) 55%, var(--album-950) 100%);
+    animation: intro-failsafe 0.4s 7.5s forwards;
+  }
+  :global(html.intro-running) .intro__skip,
+  .intro__skip.is-active {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 102;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid rgb(239 230 216 / 0.3);
+    border-radius: 2px;
+    background: rgb(27 25 24 / 0.6);
+    color: var(--on-dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    animation: intro-failsafe 0.4s 7.5s forwards;
+    transition: border-color 0.2s ease, opacity 0.3s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .intro__skip:hover {
+      border-color: var(--gold);
+    }
+  }
+  .intro.is-leaving {
+    transition: opacity 0.8s var(--ease-out);
+    opacity: 0;
+  }
+  .intro.is-gone {
+    display: none !important;
+  }
+  @keyframes intro-failsafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>
+
+<script>
+  import { runIntro } from '../scripts/intro';
+  runIntro();
+</script>

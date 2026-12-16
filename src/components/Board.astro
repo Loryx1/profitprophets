@@ -1,0 +1,544 @@
+---
+/**
+ * Spielbrett (Prototyp D). Die 3D-Szene hängt sich in [data-board-stage].
+ * Ohne JavaScript oder WebGL bleibt die Liste aller Stationen als normaler Inhalt stehen.
+ */
+import Icon from './Icon.astro';
+import { fields } from '../data/board';
+---
+<section id="spielbrett" class="board" data-board aria-labelledby="board-title">
+  <div class="board__stage" data-board-stage></div>
+  <div class="board__shade" aria-hidden="true"></div>
+
+  <div class="board__head">
+    <h2 id="board-title" class="board__title">Ihr Leben als <em>Spielbrett</em></h2>
+    <p class="board__hint" data-board-hint>Drehen Sie am Rad. Es teilt Ihnen eine von vier Figuren zu.</p>
+  </div>
+
+  <svg class="board__leader" data-board-leader aria-hidden="true" focusable="false">
+    <line x1="0" y1="0" x2="0" y2="0" />
+    <circle r="3.5" cx="0" cy="0" />
+  </svg>
+
+
+  <div class="board__controls">
+    <button type="button" class="btn board__spin" data-board-spin disabled>Rad drehen <Icon name="redo" /></button>
+    <div class="board__nav" data-board-nav hidden>
+      <button type="button" class="board__icon" data-board-prev aria-label="Ein Feld zurück"><Icon name="arrow-left" /></button>
+      <span class="board__count" data-board-count aria-hidden="true">Feld 1 von {fields.length}</span>
+      <button type="button" class="btn board__next" data-board-next><span data-label>Nächstes Feld</span> <Icon name="arrow" /></button>
+      <span class="board__sep" aria-hidden="true"></span>
+      <button type="button" class="board__text" data-board-view aria-pressed="false"><Icon name="overview" /><span data-label>Ganzes Brett</span></button>
+      <button type="button" class="board__text" data-board-reset><Icon name="redo" /><span>Neu drehen</span></button>
+    </div>
+  </div>
+
+  <!-- nach der Steuerung, damit Tab von „Nächstes Feld“ direkt zu „Mehr erfahren“ führt -->
+  <aside class="board-info" data-board-info hidden aria-labelledby="board-info-title">
+    <div class="board-info__inner">
+      <h3 id="board-info-title" class="board-info__title" data-info-title></h3>
+      <p class="board-info__moment" data-info-moment></p>
+      <p class="board-info__text" data-info-text></p>
+      <a class="btn btn--linen board-info__more" data-info-more href="/leistungen/"><span data-label>Mehr erfahren</span> <Icon name="arrow" /></a>
+    </div>
+  </aside>
+
+  <p class="visually-hidden" aria-live="polite" data-board-live></p>
+
+  <details class="board__list" open data-board-list>
+    <summary>Alle Stationen als Liste</summary>
+    <ol role="list">
+      {fields.filter((f) => f.kind === 'life' || f.kind === 'goal').map((f) => (
+        <li>
+          <a href={f.href}>
+            <span class="board__list-title">{f.title}</span>
+            {f.moment && <span class="board__list-moment">{f.moment}</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </details>
+</section>
+
+<script>
+  import { initBoard } from '../scripts/board/index';
+  initBoard();
+</script>
+
+<style>
+  .board {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    background: #eee9de;
+    color: var(--ink);
+    overflow: hidden;
+    isolation: isolate;
+    scroll-margin-top: 0;
+  }
+  .board__stage {
+    position: absolute;
+    inset: 0;
+  }
+  .board__stage :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out);
+  }
+  .board.is-live .board__stage :global(canvas) {
+    opacity: 1;
+  }
+  /* Vignette, damit das Brett im Raum steht und Kopf und Bedienung lesbar bleiben */
+  .board__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(238 233 222 / 0.92), rgb(238 233 222 / 0) 28%),
+      linear-gradient(to top, rgb(238 233 222 / 0.85), rgb(238 233 222 / 0) 20%);
+  }
+
+  .board__head {
+    position: absolute;
+    top: calc(var(--header-h) + clamp(1rem, 3vh, 2.25rem));
+    left: var(--gutter);
+    max-width: 28rem;
+    display: grid;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+  .board__title {
+    font-size: var(--step-3);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .board__title em {
+    font-weight: 400;
+    color: var(--linen);
+  }
+  .board__hint {
+    color: var(--ink-muted);
+    max-width: 34ch;
+    min-height: 3.3em;
+    text-shadow: 0 0 14px rgb(238 233 222 / 0.95), 0 1px 2px rgb(31 42 36 / 0.22);
+  }
+  /* Im Spiel tritt die Überschrift zurück, der Hinweis bleibt */
+  .board__title {
+    transition: opacity 0.6s var(--ease-out), translate 0.6s var(--ease-out);
+  }
+  .board.is-playing .board__title {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+  .board__hint {
+    transition: translate 0.6s var(--ease-out);
+  }
+  .board.is-playing .board__hint {
+    translate: 0 calc(-1 * var(--title-h, 6.5rem));
+    color: var(--ink);
+  }
+
+  /* Verbindungslinie Feld → Infofenster */
+  .board__leader {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out);
+  }
+  .board__leader:global(.is-on) {
+    opacity: 1;
+  }
+  .board__leader line {
+    stroke: var(--gold);
+    stroke-width: 1;
+  }
+  .board__leader circle {
+    fill: var(--gold);
+  }
+
+  /* Infofenster: ein Etikett aus Seidenpapier mit geprägter Goldlinie */
+  .board-info {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(23rem, calc(100% - 2rem));
+    will-change: transform;
+    z-index: 2;
+  }
+  .board-info__inner {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.6rem 1.6rem 1.25rem;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 2px;
+    outline: 1px solid rgb(168 131 77 / 0.55);
+    outline-offset: -7px;
+    box-shadow:
+      0 1px 1px rgb(31 42 36 / 0.08),
+      0 26px 50px -26px rgb(31 42 36 / 0.38);
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(4px);
+    transition:
+      opacity 0.38s var(--ease-out),
+      translate 0.5s var(--ease-out),
+      filter 0.38s var(--ease-out);
+  }
+  .board-info:global(.is-open) .board-info__inner {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+  .board-info__title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .board-info__moment {
+    margin-top: -0.15rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 460;
+    font-size: 1.0625rem;
+    color: var(--linen-ink);
+  }
+  .board-info__text {
+    color: var(--ink-muted);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .board-info__more {
+    justify-self: end;
+    margin-top: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.9375rem;
+  }
+  .board-info__more[hidden] {
+    display: none;
+  }
+  .board-info[data-kind='filler'] .board-info__title {
+    font-size: var(--step-1);
+  }
+
+  /* Bedienleiste */
+  .board__controls {
+    position: absolute;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    display: flex;
+    justify-content: center;
+    z-index: 3;
+  }
+  .board__spin {
+    min-width: 13rem;
+  }
+  .board__spin[hidden],
+  .board__nav[hidden] {
+    display: none;
+  }
+  .board__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem;
+    border-radius: 2px;
+    background: rgb(251 248 242 / 0.88);
+    box-shadow: 0 14px 30px -20px rgb(31 42 36 / 0.35);
+    border: 1px solid var(--rule-light);
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+  }
+  .board__count {
+    min-width: 7.5rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .board__next {
+    min-width: 12rem;
+  }
+  .board__icon,
+  .board__text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: var(--ink);
+    font: 500 0.9375rem/1 var(--sans);
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .board__icon :global(svg),
+  .board__text :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+  }
+  .board__text {
+    color: var(--ink-muted);
+  }
+  .board__icon:disabled,
+  .board__text:disabled,
+  .board__next:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .board__icon:focus-visible,
+  .board__text:focus-visible {
+    outline: 2px solid var(--fir);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .board__icon:not(:disabled):hover,
+    .board__text:not(:disabled):hover {
+      background: rgb(31 42 36 / 0.06);
+      color: var(--ink);
+    }
+  }
+  .board__text[aria-pressed='true'] {
+    color: var(--linen-ink);
+  }
+  .board__sep {
+    width: 1px;
+    align-self: stretch;
+    margin-inline: 0.25rem;
+    background: var(--rule-light);
+  }
+
+  /* Liste aller Stationen */
+  .board__list {
+    position: absolute;
+    left: var(--gutter);
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    z-index: 3;
+    font-size: 0.9375rem;
+  }
+  .board__list summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-light);
+    text-underline-offset: 0.3em;
+  }
+  .board__list summary::-webkit-details-marker {
+    display: none;
+  }
+  .board__list[open] summary {
+    color: var(--ink);
+  }
+  .board__list ol {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 1.25rem;
+    list-style: none;
+    background: rgb(251 248 242 / 0.97);
+    border: 1px solid var(--rule-light);
+    border-radius: 2px;
+    backdrop-filter: blur(10px);
+  }
+  .board__list li + li {
+    border-top: 1px solid var(--rule-light);
+  }
+  .board__list a {
+    display: grid;
+    gap: 0.1rem;
+    padding-block: 0.7rem;
+    text-decoration: none;
+  }
+  .board__list-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .board__list-moment {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .board__list a:hover .board__list-title {
+      color: var(--linen-ink);
+    }
+  }
+
+  /* Ohne WebGL oder JavaScript: Liste als normaler Inhalt */
+  .board.is-fallback,
+  :global(html:not(.js)) .board {
+    height: auto;
+    min-height: 0;
+    padding: calc(var(--header-h) + var(--space-xl)) var(--gutter) var(--space-xl);
+  }
+  .board.is-fallback :is(.board__stage, .board__shade, .board__controls, .board__leader, .board-info),
+  :global(html:not(.js)) .board :is(.board__stage, .board__shade, .board__controls, .board__leader, .board-info) {
+    display: none;
+  }
+  .board.is-fallback .board__head,
+  :global(html:not(.js)) .board .board__head {
+    position: static;
+    margin-inline: auto;
+    max-width: var(--max);
+  }
+  .board.is-fallback .board__hint,
+  :global(html:not(.js)) .board .board__hint {
+    display: none;
+  }
+  .board.is-fallback .board__list,
+  :global(html:not(.js)) .board .board__list {
+    position: static;
+    max-width: var(--max);
+    margin: var(--space-l) auto 0;
+  }
+  .board.is-fallback .board__list summary,
+  :global(html:not(.js)) .board .board__list summary {
+    display: none;
+  }
+  .board.is-fallback .board__list ol,
+  :global(html:not(.js)) .board .board__list ol {
+    position: static;
+    width: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--rule-light);
+    backdrop-filter: none;
+  }
+  .board.is-fallback .board__list li,
+  :global(html:not(.js)) .board .board__list li {
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .board.is-fallback .board__list-title,
+  :global(html:not(.js)) .board .board__list-title {
+    font-size: var(--step-2);
+  }
+
+  @media (max-width: 45rem) {
+    .board__head {
+      right: var(--gutter);
+      gap: 0.35rem;
+    }
+    .board__title {
+      font-size: clamp(1.75rem, 7.5vw, 2.25rem);
+    }
+    .board__hint {
+      font-size: 0.9375rem;
+      min-height: 0;
+    }
+    .board__controls {
+      left: var(--gutter);
+      right: var(--gutter);
+      translate: none;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .board__spin {
+      width: 100%;
+    }
+    .board__nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+      gap: 0.25rem 0.35rem;
+    }
+    .board__icon[data-board-prev] {
+      grid-area: 1 / 1;
+    }
+    .board__next {
+      grid-area: 1 / 2 / 2 / 5;
+      min-width: 0;
+    }
+    .board__count {
+      grid-area: 2 / 1 / 3 / 3;
+      min-width: 0;
+      text-align: left;
+      padding-left: 0.75rem;
+      font-size: 0.875rem;
+      align-self: center;
+    }
+    .board__text[data-board-view] {
+      grid-area: 2 / 3;
+    }
+    .board__text[data-board-reset] {
+      grid-area: 2 / 4;
+    }
+    .board__sep {
+      display: none;
+    }
+    .board__text {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0 0.6rem;
+      font-size: 0.875rem;
+    }
+    /* nur Symbole, Beschriftung bleibt für Screenreader */
+    .board__text span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .board-info {
+      width: calc(100% - 2 * var(--gutter));
+    }
+    .board-info__inner {
+      padding: 1.05rem 1.15rem 0.95rem;
+      gap: 0.3rem;
+      outline-offset: -6px;
+    }
+    .board-info__title {
+      font-size: 1.45rem;
+    }
+    .board-info__moment {
+      font-size: 1rem;
+    }
+    .board-info__text {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .board-info__more {
+      margin-top: 0.25rem;
+      min-height: 2.75rem;
+      padding: 0.6rem 1rem;
+    }
+    .board__list {
+      display: none;
+    }
+    .board.is-fallback .board__list,
+    :global(html:not(.js)) .board .board__list {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .board-info__inner {
+      translate: none;
+      filter: none;
+      transition: opacity 0.2s linear;
+    }
+  }
+</style>

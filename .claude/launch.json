@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "beraterteam-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "4351"], "port": 4351 },
+    { "name": "beraterteam-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "4352"], "port": 4352 }
+  ]
+}

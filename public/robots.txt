@@ -1,0 +1,6 @@
+# Entwurf: nicht indexieren. Vor Livegang ersetzen durch:
+# User-agent: *
+# Allow: /
+# Sitemap: https://www.example.com/sitemap.xml
+User-agent: *
+Disallow: /

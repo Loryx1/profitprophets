@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from './PageIntro.astro';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<Base title={title} description={description}>
+  <PageIntro title={title} />
+  <section class="tissue tissue--sheet section on-light">
+    <div class="wrap legal">
+      <p class="legal__warn" role="note"><strong>Platzhalter, nicht rechtlich geprüft.</strong> Dieser Text wird vom Kunden geliefert (z. B. über einen Rechtstext-Dienst oder eine Kanzlei) und vor dem Livegang freigegeben.</p>
+      <div class="prose legal__body">
+        <slot />
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .legal {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .legal__warn {
+    max-width: var(--measure);
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--linen-ink);
+    color: var(--linen-ink);
+    font-size: 0.9375rem;
+  }
+  .legal__body :global(h2) {
+    font-size: var(--step-2);
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+/**
+ * Ladescreen (Prototyp D hell): Platzhalter-Logo, blass salbeifarben, füllt sich
+ * von unten mit Tannengrün, darunter Prozentzahl und Linie mit dem echten Fortschritt.
+ * Bei 100 % teilt sich das Bild waagerecht: die obere Hälfte fährt nach oben,
+ * die untere nach unten, dahinter liegt die Startseite.
+ * Das Overlay ist zweimal gezeichnet (je eine Hälfte), damit Logo und Zahl mitgeteilt werden.
+ * Ohne JavaScript erscheint es gar nicht. Das Logo ist ein Platzhalter.
+ */
+import { site } from '../data/site';
+const halves = ['top', 'bottom'] as const;
+---
+<div class="loader" data-loader>
+  {halves.map((h) => (
+    <div class={`loader__half loader__half--${h}`} aria-hidden="true">
+      <div class="loader__face">
+        <svg class="loader__logo" viewBox="0 0 240 330" focusable="false">
+          <defs>
+            <mask id={`loader-mark-${h}`} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="330">
+              <g fill="none" stroke="#fff">
+                <path d="M40 248V128a80 80 0 0 1 160 0v120" stroke-width="9" />
+                <path d="M61 248V132a59 59 0 0 1 118 0v116" stroke-width="3" />
+              </g>
+              <path d="M82 248V138a38 38 0 0 1 76 0v110Z" fill="#fff" />
+              <rect x="26" y="252" width="188" height="6" fill="#fff" />
+              <text x="120" y="306" text-anchor="middle" fill="#fff" class="loader__word">{site.name}</text>
+            </mask>
+          </defs>
+          <g mask={`url(#loader-mark-${h})`}>
+            <rect width="240" height="330" fill="#c9d2bf" />
+            <g class="loader__rise">
+              <path class="loader__wave" d="M-120 8q15-6 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V360h-360Z" fill="#24372e" />
+            </g>
+          </g>
+        </svg>
+        <div class="loader__progress">
+          <span class="loader__pct"><span data-loader-pct>0</span><span class="loader__unit">%</span></span>
+          <span class="loader__bar"><span class="loader__bar-fill"></span></span>
+        </div>
+      </div>
+    </div>
+  ))}
+  <span class="loader__seam" aria-hidden="true"></span>
+  <p class="visually-hidden" role="status" data-loader-status>Seite lädt …</p>
+</div>
+
+<script>
+  import { initLoader } from '../scripts/loader';
+  initLoader();
+</script>
+
+<style>
+  .loader {
+    --p: 0;
+    display: none;
+  }
+  :global(html.js) .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    pointer-events: auto;
+  }
+  :global(html.js) .loader.is-gone {
+    display: none;
+  }
+  .loader__half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    background: var(--tissue);
+    transition: translate 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+    will-change: translate;
+  }
+  .loader__half--top {
+    top: 0;
+  }
+  .loader__half--bottom {
+    bottom: 0;
+  }
+  /* Jede Hälfte zeigt dasselbe Bild in voller Höhe, nur zur Hälfte sichtbar */
+  .loader__face {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 200%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2.25rem;
+    background: radial-gradient(55% 45% at 50% 50%, #fbf8f2, var(--tissue) 70%);
+  }
+  .loader__half--top .loader__face {
+    top: 0;
+  }
+  .loader__half--bottom .loader__face {
+    bottom: 0;
+  }
+  .loader.is-split .loader__half--top {
+    translate: 0 -101%;
+  }
+  .loader.is-split .loader__half--bottom {
+    translate: 0 101%;
+  }
+
+  .loader__logo {
+    width: clamp(8.5rem, 18vw, 12rem);
+    height: auto;
+    overflow: visible;
+  }
+  .loader__word {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  /* Füllstand: --p 0 … 1 schiebt die Fläche von unten nach oben */
+  .loader__rise {
+    transform: translateY(calc((1 - var(--p)) * 336px - 14px));
+  }
+  .loader__wave {
+    animation: loader-wave 2.4s linear infinite;
+  }
+  @keyframes loader-wave {
+    to {
+      transform: translateX(60px);
+    }
+  }
+  .loader.is-filled .loader__wave {
+    animation-play-state: paused;
+  }
+
+  .loader__progress {
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    color: var(--fir);
+  }
+  .loader__pct {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    min-width: 4ch;
+    text-align: center;
+  }
+  .loader__unit {
+    margin-left: 0.12em;
+    font-size: 0.6em;
+    color: var(--ink-muted);
+  }
+  .loader__bar {
+    position: relative;
+    display: block;
+    width: clamp(9rem, 16vw, 12rem);
+    height: 1px;
+    background: rgb(36 55 46 / 0.16);
+  }
+  .loader__bar-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform-origin: left center;
+    transform: scaleX(var(--p));
+  }
+
+  /* Die Naht: Messinglinie läuft vor dem Teilen einmal quer durchs Bild */
+  .loader__seam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    transition:
+      transform 0.5s var(--ease-out),
+      opacity 0.3s ease;
+  }
+  .loader.is-seam .loader__seam {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  .loader.is-split .loader__seam {
+    opacity: 0;
+    transition-duration: 0.5s, 0.25s;
+  }
+
+  /* Kopf über dem Ladescreen ausblenden */
+  :global(.site-header) {
+    transition: translate 0.6s var(--ease-out), border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+  }
+  :global(html.is-loading) {
+    overflow: hidden;
+  }
+  :global(html.at-loader .site-header) {
+    translate: 0 -100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader__wave {
+      animation: none;
+    }
+    .loader__half {
+      transition: opacity 0.25s linear;
+    }
+    .loader.is-split .loader__half {
+      translate: none;
+      opacity: 0;
+    }
+  }
+</style>

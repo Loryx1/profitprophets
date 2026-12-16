@@ -1,0 +1,490 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Loader from '../components/Loader.astro';
+import Board from '../components/Board.astro';
+import { site, team, testimonials, faq } from '../data/site';
+
+const c = site.contact;
+---
+<Base title={`${site.name} – Vermögen aufbauen, Zukunft planen, gut abgesichert`}>
+  <Loader />
+
+  <!-- Start: die Landing Page aus dem Schlitz-Konzept, hell gesetzt -->
+  <section class="hero" aria-labelledby="hero-title" data-hold-for-intro>
+    <div class="hero__inner">
+      <h1 id="hero-title" class="hero__title" data-reveal="lines">Was später zählt, beginnt mit einem <em>guten Gespräch</em>.</h1>
+      <p class="hero__lede" data-reveal style="--i:2">Drei Menschen begleiten Sie bei Vermögensaufbau, Vorsorge und Absicherung. Persönlich, verständlich, über viele Jahre.</p>
+      <div class="hero__actions" data-reveal style="--i:3">
+        <a class="btn" href="/kontakt/#anfrage">Erstgespräch anfragen <Icon name="arrow" /></a>
+        <a class="link" href="#spielbrett" data-scroll-exact>Ihren Weg ansehen <Icon name="arrow-down" /></a>
+      </div>
+    </div>
+    <!-- der Weg beginnt hier und läuft ins Spielbrett -->
+    <svg class="hero__path" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M500 0 C500 120 760 140 760 230 S500 330 500 400" pathLength="1" />
+    </svg>
+  </section>
+
+  <Board />
+
+  <!-- Ab hier ein durchgehender Weg: die Linie aus dem Brett führt durch alle Abschnitte bis zum Gespräch -->
+  <div class="flow" data-flow>
+    <svg class="flow__line" data-flow-line aria-hidden="true" focusable="false">
+      <path class="flow__track" />
+      <path class="flow__draw" />
+    </svg>
+
+    <!-- Haltung -->
+    <section class="flow__part part--ethos" style="--prev:#eee9de; --bg:#e4e8dc" data-flow-anchor="r" aria-labelledby="ethos-title">
+      <div class="part__inner ethos">
+        <h2 id="ethos-title" class="ethos__title" data-reveal="lines">Geld ist selten nur Geld.</h2>
+        <div class="ethos__text" data-reveal style="--i:1">
+          <p>Dahinter stehen Pläne, Sorgen und Menschen, die Ihnen wichtig sind.</p>
+          <p>Deshalb fangen wir bei Ihnen an und nicht bei einem Produkt.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team" class="flow__part part--team" style="--prev:#e4e8dc; --bg:#dce3e6" data-flow-anchor="l" aria-labelledby="team-title">
+      <div class="part__inner team">
+        <div class="team__head">
+          <h2 id="team-title" class="part__title" data-reveal="lines">Drei Menschen. Keine Institution.</h2>
+          <a class="link" href="/ueber-uns/" data-reveal style="--i:1">Das Team kennenlernen <Icon name="arrow" /></a>
+        </div>
+        <div class="trio">
+          {team.map((m, i) => (
+            <figure class="trio__person" data-reveal style={`--i:${i + 1}`}>
+              <div class="trio__print" role="img" aria-label={`Platzhalter: Porträt von ${m.name}`}><span>Porträt folgt</span></div>
+              <figcaption><span class="trio__name">{m.name}</span><span class="trio__role">{m.role}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Stimmen -->
+    <section id="kundenstimmen" class="flow__part part--voices" style="--prev:#dce3e6; --bg:#efe3d3" data-flow-anchor="r" aria-labelledby="voices-title">
+      <div class="part__inner voices">
+        <h2 id="voices-title" class="visually-hidden">Was Kundinnen und Kunden sagen</h2>
+        <blockquote class="voices__quote" data-reveal><p>{testimonials[0].quote}</p></blockquote>
+        <p class="voices__who" data-reveal style="--i:1">{testimonials[0].name} · {testimonials[0].context}</p>
+      </div>
+    </section>
+
+    <!-- Fragen -->
+    <section class="flow__part part--faq on-light" style="--prev:#efe3d3; --bg:#f6f1e7" data-flow-anchor="l" aria-labelledby="faq-title">
+      <div class="part__inner faq">
+        <h2 id="faq-title" class="part__title" data-reveal="lines">Häufige Fragen</h2>
+        <div class="faq__list">
+          {faq.map((f) => (
+            <details class="faq__item">
+              <summary><span>{f.q}</span><Icon name="plus" class="faq__icon" /></summary>
+              <div class="faq__answer"><p>{f.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschluss: hier endet der Weg -->
+    <section class="flow__part part--close" aria-labelledby="close-title">
+      <div class="part__inner close">
+        <span class="close__goal" data-flow-end aria-hidden="true"></span>
+        <h2 id="close-title" class="close__title" data-reveal="lines">Erzählen Sie uns, was Sie vorhaben.</h2>
+        <p class="close__text" data-reveal style="--i:1">Ein erstes Gespräch ist der einfachste Schritt. Sie erzählen, wir hören zu, danach entscheiden Sie in Ruhe.</p>
+        <div class="close__actions" data-reveal style="--i:2">
+          <a class="btn btn--light" href="/kontakt/#anfrage">Termin anfragen <Icon name="arrow" /></a>
+        </div>
+        <ul class="close__contact" data-reveal style="--i:3">
+          <li><Icon name="phone" />{c.phoneHref ? <a href={c.phoneHref}>{c.phone}</a> : <span class="ph">{c.phone}</span>}</li>
+          <li><Icon name="mail" />{c.emailHref ? <a href={c.emailHref}>{c.email}</a> : <span class="ph">{c.email}</span>}</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { initFlow } from '../scripts/flow';
+  initFlow();
+</script>
+
+<style>
+  /* ------------------------------------------------------------------ Start */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding: calc(var(--header-h) + var(--space-xl)) var(--gutter) calc(var(--space-2xl) + 4rem);
+    margin-top: calc(-1 * var(--header-h));
+    background:
+      radial-gradient(70% 60% at 50% 38%, #f3f4ec 0%, rgb(243 244 236 / 0) 70%),
+      linear-gradient(to bottom, var(--sage-pale) 0%, var(--sage-pale) 55%, #eee9de 100%);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 62rem;
+    margin-inline: auto;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    text-align: center;
+  }
+  .hero__title {
+    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--fir);
+  }
+  .hero__title em {
+    font-weight: 400;
+    color: var(--linen);
+  }
+  .hero__lede {
+    max-width: 40ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-s);
+  }
+  .hero__actions .link :global(svg) {
+    transition: translate 0.3s var(--ease-out);
+  }
+  .hero__path {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(9rem, 24vh, 15rem);
+    overflow: visible;
+  }
+  .hero__path path {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  :global(html.js:not(.is-revealed)) .hero__path path {
+    stroke-dashoffset: 1;
+  }
+  :global(html.is-revealed) .hero__path path {
+    transition: stroke-dashoffset 2.2s 0.9s var(--ease-in-out);
+  }
+
+  /* ------------------------------------------------------------------ Weg durch die Abschnitte */
+  .flow {
+    position: relative;
+    isolation: isolate;
+  }
+  /* Linie liegt über den Flächen, aber unter den Inhalten */
+  .flow__line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .flow__line path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .flow__track {
+    stroke: rgb(36 55 46 / 0.1);
+    stroke-width: 1;
+    stroke-dasharray: 2 7;
+  }
+  .flow__draw {
+    stroke: var(--gold);
+    stroke-width: 1.6;
+  }
+  .flow__part {
+    position: relative;
+    padding: var(--space-2xl) var(--gutter);
+    background: linear-gradient(to bottom, var(--prev), var(--bg) min(55%, 22rem));
+  }
+  .part__inner {
+    position: relative;
+    z-index: 2;
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  .part__title {
+    font-size: var(--step-3);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--fir);
+  }
+
+  /* Haltung: ein ruhiger Satz, kein Effekt */
+  .ethos {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-l) var(--space-xl);
+    align-items: end;
+    padding-block: var(--space-l);
+  }
+  .ethos__title {
+    font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--fir);
+  }
+  .ethos__text {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 34ch;
+    padding-bottom: 0.4rem;
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--linen-ink);
+  }
+
+  /* Team: drei Bögen auf dem Weg, leicht versetzt */
+  .team {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .team__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-s) var(--space-l);
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 3rem);
+    max-width: 50rem;
+    margin-inline: auto;
+    padding-bottom: clamp(3rem, 8vw, 7rem);
+  }
+  .trio__person {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .trio__person:nth-child(2) {
+    translate: 0 clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .trio__person:nth-child(3) {
+    translate: 0 clamp(3rem, 8vw, 7rem);
+  }
+  .trio__print {
+    aspect-ratio: 4 / 5;
+    display: grid;
+    place-items: center;
+    border-radius: 999px 999px 3px 3px;
+    background:
+      radial-gradient(80% 60% at 50% 30%, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 70%),
+      #c5cfc9;
+    box-shadow:
+      inset 0 0 0 1px rgb(36 55 46 / 0.08),
+      0 24px 40px -30px rgb(36 55 46 / 0.5);
+  }
+  .trio__print span {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.0625rem;
+    color: #45574c;
+  }
+  .trio figcaption {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .trio__name {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    color: var(--fir);
+  }
+  .trio__role {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+
+  /* Stimmen */
+  .voices {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    text-align: center;
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .voices__quote {
+    margin: 0;
+    max-width: 24ch;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 420;
+    font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: #4a3b2c;
+    text-wrap: balance;
+  }
+  .voices__quote p::before {
+    content: '„';
+  }
+  .voices__who {
+    color: #6a5a48;
+  }
+
+  /* Fragen */
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: var(--space-l) var(--space-xl);
+    align-items: start;
+  }
+  .faq__list {
+    border-top: 1px solid var(--rule-light);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 1rem;
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    color: var(--fir);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item summary :global(.faq__icon) {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--gold);
+    transition: rotate 0.3s var(--ease-out);
+  }
+  .faq__item[open] summary :global(.faq__icon) {
+    rotate: 45deg;
+  }
+  .faq__answer {
+    max-width: 58ch;
+    padding-bottom: 1.25rem;
+    color: var(--ink-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .faq__item summary:hover {
+      color: var(--linen);
+    }
+  }
+
+  /* Abschluss: Tannengrün mit weich gewölbter Oberkante */
+  .part--close {
+    margin-top: calc(-1 * clamp(2.5rem, 6vw, 5rem));
+    padding-top: calc(var(--space-2xl) + 1rem);
+    padding-bottom: var(--space-2xl);
+    background: var(--fir);
+    color: var(--on-dark);
+    border-radius: 50% 50% 0 0 / clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 6vw, 5rem) 0 0;
+  }
+  .close {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    text-align: center;
+  }
+  .close__goal {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    box-shadow: 0 0 0 6px rgb(199 170 120 / 0.18);
+  }
+  .close__title {
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 1.5rem + 3.8vw, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+  }
+  .close__text {
+    max-width: 44ch;
+    color: var(--on-dark-muted);
+  }
+  .close__actions {
+    margin-top: var(--space-xs);
+  }
+  .close__contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s) var(--space-l);
+    margin: var(--space-xs) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--on-dark-muted);
+  }
+  .close__contact li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .close__contact :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--gold-soft);
+  }
+  .part--close :global(.ph) {
+    color: var(--on-dark);
+    background: rgb(243 239 230 / 0.1);
+  }
+
+  @media (max-width: 52rem) {
+    .ethos,
+    .faq {
+      grid-template-columns: 1fr;
+    }
+    .trio {
+      grid-template-columns: 1fr;
+      max-width: 22rem;
+      margin-inline: auto;
+      gap: var(--space-l);
+    }
+    .trio__person:nth-child(n) {
+      translate: none;
+    }
+    .trio {
+      padding-bottom: 0;
+    }
+    .flow__part {
+      padding-inline: calc(var(--gutter) + 0.75rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.is-revealed) .hero__path path {
+      transition: none;
+    }
+  }
+</style>
