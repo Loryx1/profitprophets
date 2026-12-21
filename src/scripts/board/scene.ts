@@ -1794,7 +1794,8 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       const ph = RM() ? 0.5 : (Math.sin(now / 520) + 1) / 2;
       const goal = 0.45 + ph * 0.45;
       ringMat.opacity += (goal - ringMat.opacity) * (1 - Math.exp(-dt * 8));
-      breathing = !RM();
+      // solange die Goldlinie im Hero schreibt, nicht für das Leuchten nachzeichnen (spart Rechenzeit)
+      breathing = !RM() && !document.documentElement.classList.contains('hero-writing');
     } else if (ringMat.opacity > 0.01) {
       ringMat.opacity *= Math.exp(-dt * 10);
       moving = true;

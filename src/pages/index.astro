@@ -208,22 +208,22 @@ const c = site.contact;
     overflow: visible;
     pointer-events: none;
   }
-  .hero :global(.hero__write path) {
+  /* Haarlinie vor und nach dem Schriftzug */
+  .hero :global(.hero__write-line) {
     fill: none;
     stroke: var(--gold);
     stroke-width: 1.6;
     stroke-linecap: round;
+  }
+  /* Schriftzug: gefüllter Umriss, die Maske legt ihn im Schreibtempo frei */
+  .hero :global(.hero__write-word) {
+    fill: var(--gold);
+  }
+  .hero :global(.hero__write mask path) {
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
     stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 0;
-  }
-  :global(html.js:not(.is-revealed)) .hero :global(.hero__write path) {
-    stroke-dashoffset: 1;
-  }
-  /* gleiches Tempo in allen Zügen: linear, jeder Zug startet, wenn der vorige endet */
-  :global(html.is-revealed) .hero :global(.hero__write path) {
-    transition: stroke-dashoffset var(--t) linear calc(0.9s + var(--d));
   }
 
   /* ------------------------------------------------------------------ Weg durch die Abschnitte */
@@ -519,8 +519,7 @@ const c = site.contact;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.is-revealed) .hero__path path,
-    :global(html.is-revealed) .hero :global(.hero__write path) {
+    :global(html.is-revealed) .hero__path path {
       transition: none;
     }
   }

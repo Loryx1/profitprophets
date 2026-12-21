@@ -1,10 +1,16 @@
 # Schriftzug für die Goldlinie im Hero
 
-Erzeugt `src/scripts/hero/willkommen.ts` aus der Einlinien-Schrift EMS Allure (SIL OFL, aus dem npm-Paket `hersheytext`).
+Erzeugt `src/scripts/hero/willkommen.ts`: Umriss eines Worts in einer Schreibschrift plus Stiftzüge in Schreibreihenfolge, die den Umriss als Maske freilegen.
 
-1. In einem leeren Ordner: `npm install hersheytext`, beide Skripte hineinlegen.
-2. `node word.mjs EMSAllure Willkommen` legt die Glyphen nebeneinander (`EMSAllure-Willkommen.json`, Vorschau `.svg`).
-3. `node build.mjs` verbindet die Striche in Schreibreihenfolge, glättet sie und schreibt `willkommen.json` plus `preview.svg`.
-4. Inhalt von `willkommen.json` nach `src/scripts/hero/willkommen.ts` übernehmen.
+## Ablauf
+1. Leeren Arbeitsordner anlegen, darin:
+   `npm install opentype.js playwright-core @fontsource/great-vibes`
+   (andere Schrift: das passende `@fontsource/<name>`-Paket). Microsoft Edge muss installiert sein.
+2. `trace.mjs` und `emit.mjs` hineinlegen.
+3. `node trace.mjs great-vibes Willkommen` setzt das Wort, rastert es, dünnt es auf eine Mittellinie aus und sucht den Stiftweg (von links, an Kreuzungen geradeaus, Spitzen hin und zurück). Ergebnis: `trace-great-vibes.json` und eine Vorschau `trace-great-vibes.svg` mit nummerierten Zügen.
+4. Vorschau ansehen: Reihenfolge der Nummern sollte der Schreibrichtung folgen.
+5. `node emit.mjs trace-great-vibes.json <Projekt>/src/scripts/hero/willkommen.ts`
 
-Für ein anderes Wort muss die Strichreihenfolge in `build.mjs` (`runs`) neu gesetzt werden: welche Striche verbunden sind und wo der Stift abhebt.
+## Hinweise
+- Schrift: Great Vibes (Robert Leuschke, TypeSETit), SIL Open Font License 1.1.
+- Die frühere Fassung mit der Einlinien-Schrift EMS Allure liegt in `_Archiv/schriftzug-ems/`.
