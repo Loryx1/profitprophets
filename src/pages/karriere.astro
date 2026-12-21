@@ -1,0 +1,63 @@
+---
+/**
+ * Karriere: Ziel des Bewerber-Zweigs auf dem Spielbrett und des freien
+ * Porträts auf „Über uns“. Alle Inhalte sind Platzhalter, bis das Team sie liefert.
+ */
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Karriere" description="Sie denken, Sie passen zu uns? Melden Sie sich! Hier erfahren Sie, wen wir suchen und wie Sie sich bewerben.">
+  <PageIntro
+    title="Sie denken, Sie passen zu uns?"
+    lede="Melden Sie sich! Wir sind ein kleines Team und freuen uns über Menschen, die gern mit Menschen arbeiten."
+  />
+
+  <section class="tissue tissue--sheet section on-light" aria-label="Arbeiten im Team">
+    <div class="wrap career">
+      <article class="career__block" aria-labelledby="career-who">
+        <h2 id="career-who" class="h2" data-reveal="lines">Wen wir suchen</h2>
+        <div class="prose" data-reveal>
+          <p><span class="ph">[Zwei bis drei Sätze: welche Menschen, welche Erfahrung, Quereinstieg möglich?]</span></p>
+        </div>
+      </article>
+      <article class="career__block" aria-labelledby="career-offer">
+        <h2 id="career-offer" class="h2" data-reveal="lines">Was Sie bei uns erwartet</h2>
+        <div class="prose" data-reveal>
+          <p><span class="ph">[Arbeitsweise, Einarbeitung, Standorte Heilbronn und Stuttgart, Rahmenbedingungen.]</span></p>
+        </div>
+      </article>
+      <article class="career__block career__apply" aria-labelledby="career-apply">
+        <h2 id="career-apply" class="h2" data-reveal="lines">So bewerben Sie sich</h2>
+        <div class="prose" data-reveal>
+          <p>Schreiben Sie uns ein paar Zeilen über sich. Einen Lebenslauf können Sie später nachreichen. <span class="ph">[Vom Team bestätigen lassen.]</span></p>
+        </div>
+        <a class="btn" href="/kontakt/?anliegen=bewerbung#anfrage" data-reveal>Bewerbung schicken <Icon name="arrow" /></a>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .career {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--gutter);
+    align-items: start;
+  }
+  .career__block {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--rule-light);
+  }
+  .career .h2 {
+    font-size: var(--step-2);
+  }
+  @media (max-width: 52rem) {
+    .career {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

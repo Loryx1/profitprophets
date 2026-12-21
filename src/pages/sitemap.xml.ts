@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { topics } from '../data/site';
 
-const paths = ['/', '/ueber-uns/', '/leistungen/', '/kontakt/', '/impressum/', '/datenschutz/', '/erstinformation/', ...topics.map((t) => `/themen/${t.id}/`)];
+const paths = ['/', '/ueber-uns/', '/leistungen/', '/kontakt/', '/karriere/', '/impressum/', '/datenschutz/', '/erstinformation/', ...topics.map((t) => `/themen/${t.id}/`)];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = paths.map((p) => `  <url><loc>${new URL(p, site).href}</loc></url>`).join('\n');

@@ -28,6 +28,7 @@ const TOPICS = [
     'begleitung'       => 'Langfristige Begleitung',
     'erstgespraech'    => 'Erst einmal kennenlernen',
     'bestandskunde'    => 'Bestandskunde',
+    'bewerbung'        => 'Bewerbung',
     'sonstiges'        => 'Etwas anderes',
 ];
 const DAYTIMES = ['' => 'egal', 'vormittag' => 'Vormittag', 'nachmittag' => 'Nachmittag', 'abend' => 'Abend'];

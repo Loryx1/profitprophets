@@ -38,6 +38,11 @@ export function initContactForm() {
   const ts = form.querySelector<HTMLInputElement>('[data-ts]');
   if (ts) ts.value = String(Math.floor(Date.now() / 1000));
 
+  // Anliegen vorauswählen, z. B. /kontakt/?anliegen=bewerbung von der Karriereseite
+  const pre = new URLSearchParams(location.search).get('anliegen');
+  const topicSelect = form.querySelector<HTMLSelectElement>('#f-anliegen');
+  if (pre && topicSelect && [...topicSelect.options].some((o) => o.value === pre)) topicSelect.value = pre;
+
   const dateInput = form.querySelector<HTMLInputElement>('#f-datum');
   if (dateInput) dateInput.min = new Date().toISOString().slice(0, 10);
 

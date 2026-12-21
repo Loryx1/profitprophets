@@ -6,7 +6,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { team, values } from '../data/site';
 ---
-<Base title="Über uns" description="Lernen Sie das Team kennen: drei Menschen, die Sie bei Vermögensaufbau, Vorsorge und Absicherung persönlich begleiten.">
+<Base title="Über uns" description="Lernen Sie das Team kennen: drei Menschen, die Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit persönlich begleiten.">
   <PageIntro
     title="Drei Menschen. Ein gemeinsamer Anspruch."
     lede="Wir arbeiten als kleines Team, weil wir unsere Kundinnen und Kunden kennen wollen. Hier stellen wir uns vor."
@@ -33,6 +33,18 @@ import { team, values } from '../data/site';
           </div>
         </article>
       ))}
+      <!-- freier Platz: für Menschen, die ins Team passen könnten -->
+      <article class="person person--flip person--open" aria-labelledby="offen-name">
+        <Mount class="person__photo person__photo--open" photo={null} alt="Freier Platz im Team" label="?" tilt={1.4} sizes="(min-width: 52rem) 34vw, 86vw" />
+        <div class="person__text">
+          <h2 id="offen-name" class="h2" data-reveal="lines">Sie denken, Sie passen zu uns?</h2>
+          <p class="person__focus inscription" data-reveal>Melden Sie sich!</p>
+          <div class="prose person__bio" data-reveal>
+            <p><span class="ph">[Ein bis zwei Sätze, wen das Team sucht und was es bietet.]</span></p>
+          </div>
+          <a class="btn" href="/karriere/" data-reveal>Zur Karriereseite <Icon name="arrow" /></a>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -82,6 +94,13 @@ import { team, values } from '../data/site';
   .person__caption {
     font-size: 1.0625rem;
     color: var(--ink-muted);
+  }
+  .person--open :global(.portrait-ph__label) {
+    font-family: var(--serif);
+    font-style: normal;
+    font-size: clamp(5rem, 3rem + 8vw, 9rem);
+    line-height: 1;
+    color: rgb(36 55 46 / 0.55);
   }
   .person__text {
     display: grid;
