@@ -135,41 +135,8 @@ export type Topic = {
   questions: string[];
 };
 
-/** Vorläufige Themen. Noch nicht als Leistungen des Kunden bestätigt. */
+/** Themen (Vorgabe des Kunden, 21.12.2026). Kurztexte vorläufig, Details mit dem Team abstimmen. */
 export const topics: Topic[] = [
-  {
-    id: 'vermoegensaufbau',
-    title: 'Vermögensaufbau',
-    moment: 'Wenn am Monatsende etwas übrig bleibt',
-    summary: 'Aus regelmäßigen Beträgen mit der Zeit etwas Eigenes aufbauen, mit einem Plan, der zu Ihrem Alltag passt.',
-    details: [
-      'Wir schauen gemeinsam, was Sie zur Seite legen können, ohne dass es im Alltag drückt, und wofür das Geld später da sein soll.',
-      '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
-    ],
-    questions: ['Wie viel möchte ich monatlich zurücklegen?', 'Wann brauche ich das Geld wieder?', 'Wie viel Schwankung halte ich aus?'],
-  },
-  {
-    id: 'zukunftsplanung',
-    title: 'Zukunftsplanung',
-    moment: 'Wenn große Pläne konkret werden',
-    summary: 'Eigene Wohnung, Familie, Auszeit oder Selbstständigkeit: Ziele ordnen und einen Weg dorthin finden.',
-    details: [
-      'Ob Eigenheim, Kinder oder ein Jahr Auszeit: Wir sortieren Ihre Ziele nach Zeitpunkt und Bedeutung und machen sichtbar, was dafür nötig ist.',
-      '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
-    ],
-    questions: ['Welche Ziele habe ich in den nächsten zehn Jahren?', 'Was hat Vorrang?', 'Was passiert, wenn sich Pläne ändern?'],
-  },
-  {
-    id: 'absicherung',
-    title: 'Absicherung',
-    moment: 'Wenn andere sich auf Sie verlassen',
-    summary: 'Die Risiken absichern, die wirklich wehtun würden, und auf das verzichten, was Sie nicht brauchen.',
-    details: [
-      'Wir prüfen, welche Risiken für Sie und Ihre Familie existenziell wären, und schauen ehrlich, welcher Schutz sinnvoll ist und welcher nicht.',
-      '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
-    ],
-    questions: ['Was wäre, wenn ich nicht mehr arbeiten kann?', 'Ist meine Familie abgesichert?', 'Zahle ich für Dinge, die ich nicht brauche?'],
-  },
   {
     id: 'altersvorsorge',
     title: 'Altersvorsorge',
@@ -182,26 +149,48 @@ export const topics: Topic[] = [
     questions: ['Wie viel brauche ich im Alter?', 'Welche Lücke bleibt?', 'Welche Förderungen passen zu mir?'],
   },
   {
-    id: 'strategien',
-    title: 'Individuelle Strategien',
-    moment: 'Wenn Standardlösungen nicht passen',
-    summary: 'Keine Lösung von der Stange: ein Plan, der Ihre Ziele, Ihr Tempo und Ihre Situation berücksichtigt.',
+    id: 'investment',
+    title: 'Investment',
+    moment: 'Wenn Ihr Geld für Sie arbeiten soll',
+    summary: 'Aus regelmäßigen Beträgen mit der Zeit etwas Eigenes aufbauen, mit einem Plan, der zu Ihrem Alltag passt.',
     details: [
-      'Jede Lebenslage ist anders. Wir verbinden die einzelnen Themen zu einem Plan, der als Ganzes zu Ihnen passt.',
+      'Wir schauen gemeinsam, was Sie zur Seite legen können, ohne dass es im Alltag drückt, und wofür das Geld später da sein soll.',
       '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
     ],
-    questions: ['Passt mein bisheriger Plan noch?', 'Wie hängen meine Verträge zusammen?', 'Wo kann ich vereinfachen?'],
+    questions: ['Wie viel möchte ich monatlich zurücklegen?', 'Wann brauche ich das Geld wieder?', 'Wie viel Schwankung halte ich aus?'],
   },
   {
-    id: 'begleitung',
-    title: 'Langfristige Begleitung',
-    moment: 'Wenn sich das Leben verändert',
-    summary: 'Ein fester Ansprechpartner über viele Jahre, der Ihren Plan kennt und ihn mit Ihnen anpasst.',
+    id: 'gesundheitsversorgung',
+    title: 'Gesundheitsversorgung',
+    moment: 'Für Sie und Ihre Kinder',
+    summary: 'Gut versorgt sein, wenn es darauf ankommt: für Sie selbst und für Ihre Kinder.',
     details: [
-      'Heirat, Kinder, neuer Job, Umzug: Ihr Plan sollte mitwachsen. Wir bleiben ansprechbar und schauen regelmäßig gemeinsam darauf.',
+      'Wir schauen gemeinsam, wie Sie und Ihre Familie bei Krankheit versorgt sind und wo Lücken bleiben, auch bei den Kindern.',
       '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
     ],
-    questions: ['Wer ist mein Ansprechpartner?', 'Wie oft schauen wir gemeinsam drauf?', 'Was passiert bei Veränderungen?'],
+    questions: ['Wie bin ich im Krankheitsfall versorgt?', 'Sind meine Kinder gut versorgt?', 'Was ist abgedeckt und was nicht?'],
+  },
+  {
+    id: 'immobilien',
+    title: 'Immobilien',
+    moment: 'Wenn aus Miete Eigentum werden soll',
+    summary: 'Ob eigenes Zuhause oder vermietete Wohnung: den Kauf so planen, dass er langfristig zu Ihnen passt.',
+    details: [
+      'Wir ordnen, was Sie sich leisten können, wie viel Eigenkapital sinnvoll ist und wie der Kauf zu Ihren übrigen Plänen passt.',
+      '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
+    ],
+    questions: ['Wie viel Immobilie kann ich mir leisten?', 'Wie viel Eigenkapital brauche ich?', 'Selbst wohnen oder vermieten?'],
+  },
+  {
+    id: 'absicherung',
+    title: 'Absicherung',
+    moment: 'Wenn andere sich auf Sie verlassen',
+    summary: 'Die Risiken absichern, die wirklich wehtun würden, für Sie und Ihre Kinder, und auf das verzichten, was Sie nicht brauchen.',
+    details: [
+      'Wir prüfen, welche Risiken für Sie, Ihre Familie und Ihre Kinder existenziell wären, und schauen ehrlich, welcher Schutz sinnvoll ist und welcher nicht.',
+      '[Konkretes Vorgehen und Angebot des Teams ergänzen.]',
+    ],
+    questions: ['Was wäre, wenn ich nicht mehr arbeiten kann?', 'Sind meine Kinder abgesichert?', 'Zahle ich für Dinge, die ich nicht brauche?'],
   },
 ];
 

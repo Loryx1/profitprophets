@@ -1,5 +1,5 @@
 ---
-/** Detailseite je Lebensabschnitt (Ziel von „Mehr erfahren“ auf dem Spielbrett). */
+/** Detailseite je Thema (Ziel von „Mehr erfahren“ auf dem Spielbrett). */
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 
 const { id } = Astro.params;
 const topic = topics.find((t) => t.id === id)!;
-const stops = fields.filter((f) => f.kind === 'life');
+const stops = fields.filter((f) => f.kind === 'topic');
 const idx = stops.findIndex((f) => f.href === `/themen/${id}/`);
 const stop = stops[idx];
 const prev = stops[idx - 1];
@@ -38,11 +38,11 @@ const ph = (s: string) => s.replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</spa
           </ul>
         </div>
       </div>
-      <nav class="topic__nav" aria-label="Weitere Lebensabschnitte">
+      <nav class="topic__nav" aria-label="Weitere Themen">
         <a class="link" href="/#spielbrett" data-scroll-exact><Icon name="arrow-left" /> Zurück zum Spielbrett</a>
         <div class="topic__steps">
-          {prev && <a class="topic__step" href={prev.href} aria-label={`Vorheriger Abschnitt: ${prev.title}`}><Icon name="arrow-left" /><span class="topic__step-title">{prev.title}</span></a>}
-          {next && <a class="topic__step topic__step--next" href={next.href} aria-label={`Nächster Abschnitt: ${next.title}`}><span class="topic__step-title">{next.title}</span><Icon name="arrow" /></a>}
+          {prev && <a class="topic__step" href={prev.href} aria-label={`Vorheriges Thema: ${prev.title}`}><Icon name="arrow-left" /><span class="topic__step-title">{prev.title}</span></a>}
+          {next && <a class="topic__step topic__step--next" href={next.href} aria-label={`Nächstes Thema: ${next.title}`}><span class="topic__step-title">{next.title}</span><Icon name="arrow" /></a>}
         </div>
       </nav>
     </div>
