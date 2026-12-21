@@ -24,7 +24,7 @@ Neubau ohne alte Website (30.11.2026). Selbstständiger Berater mit zwei Teammit
 - **Verbot:** Das Wort „Finanzberatung“ darf nirgends vorkommen (Texte, Buttons, Meta, Dateinamen). Vor jeder Abgabe prüfen: `grep -ri finanzberatung dist src public` muss leer sein.
 - Produktgrundlage: `PRODUCT.md`. Konzept und Designantworten: `docs/02-konzept.md`. Richtungsvertrag: `.impeccable/surfaces/src-pages-index-astro.md`.
 - Gestaltungswelt „Das Familienalbum“: Albumkarton `#1b1918`, Seidenpapier `#f3ebdf`, Buchleinen `#5c1322`, Prägegold `#b8955a`. Schriften Noto Serif Display + Hanken Grotesk (Fontsource, lokal).
-- Stand: **Entwurf**, nichts online. `site.draft = true` zeigt die lila Entwurfsleiste und setzt `noindex`; `robots.txt` sperrt alles.
+- Stand: **Entwurf**, online auf https://profitprophets.de (GitHub Pages, Deploy bei jedem Push auf `main`). `site.draft = true` zeigt die lila Entwurfsleiste. Seit 21.12.2026 auf Wunsch des Nutzers für Suchmaschinen freigegeben: `site.indexable = true` (kein `noindex`), `robots.txt` erlaubt alles. `www` leitet auf die Domain ohne `www` um, deshalb `site` in `astro.config.mjs` ohne `www`.
 
 ## Starten
 ```bash

@@ -12,8 +12,10 @@ interface Props {
   description?: string;
   /** Intro-Animation nur auf der Startseite. */
   intro?: boolean;
+  /** Seite nicht in Suchmaschinen aufnehmen (z. B. 404, Danke-Seite). */
+  noindex?: boolean;
 }
-const { title, description = site.description, intro = false } = Astro.props;
+const { title, description = site.description, intro = false, noindex = false } = Astro.props;
 const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -24,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {site.draft && <meta name="robots" content="noindex, nofollow" />}
+    {(!site.indexable || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#1b1918" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

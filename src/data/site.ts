@@ -13,9 +13,11 @@ export const site = {
   claim: 'Persönlich • Ganzheitlich • Zukunftsorientiert',
   /** Standard-Beschreibung für Suchmaschinen. */
   description:
-    'Drei Menschen begleiten Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit. Persönlich, verständlich, über viele Jahre. Jetzt ein erstes Gespräch anfragen.',
-  /** Entwurfsmodus: zeigt die Entwurfsleiste und setzt noindex. Vor Livegang auf false. */
+    'Drei Menschen begleiten Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit. Persönlich, verständlich, über viele Jahre.',
+  /** Entwurfsmodus: zeigt die Entwurfsleiste. Vor Livegang auf false. */
   draft: true,
+  /** Suchmaschinen dürfen die Seite aufnehmen (seit 21.12.2026 vom Nutzer gewünscht). false setzt noindex. */
+  indexable: true,
 
   contact: {
     phone: '[Telefonnummer]',
