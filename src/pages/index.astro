@@ -108,6 +108,8 @@ const c = site.contact;
 
 <script>
   import { initFlow } from '../scripts/flow';
+  import { initHeroWrite } from '../scripts/hero/write';
+  initHeroWrite();
   initFlow();
 </script>
 
@@ -118,7 +120,7 @@ const c = site.contact;
     min-height: 100svh;
     display: grid;
     align-content: center;
-    padding: calc(var(--header-h) + var(--space-xl)) var(--gutter) calc(var(--space-2xl) + 4rem);
+    padding: calc(var(--header-h) + var(--space-xl)) var(--gutter) calc(var(--space-2xl) + 6.5rem);
     margin-top: calc(-1 * var(--header-h));
     background:
       radial-gradient(70% 60% at 50% 38%, #f3f4ec 0%, rgb(243 244 236 / 0) 70%),
@@ -194,6 +196,34 @@ const c = site.contact;
   }
   :global(html.is-revealed) .hero__path path {
     transition: stroke-dashoffset 2.2s 0.9s var(--ease-in-out);
+  }
+  /* Mit JS ersetzt die Schreiblinie (scripts/hero/write.ts) die einfache Linie */
+  .hero.has-write .hero__path {
+    display: none;
+  }
+  .hero :global(.hero__write) {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hero :global(.hero__write path) {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+  :global(html.js:not(.is-revealed)) .hero :global(.hero__write path) {
+    stroke-dashoffset: 1;
+  }
+  /* gleiches Tempo in allen Zügen: linear, jeder Zug startet, wenn der vorige endet */
+  :global(html.is-revealed) .hero :global(.hero__write path) {
+    transition: stroke-dashoffset var(--t) linear calc(0.9s + var(--d));
   }
 
   /* ------------------------------------------------------------------ Weg durch die Abschnitte */
@@ -489,7 +519,8 @@ const c = site.contact;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(html.is-revealed) .hero__path path {
+    :global(html.is-revealed) .hero__path path,
+    :global(html.is-revealed) .hero :global(.hero__write path) {
       transition: none;
     }
   }
