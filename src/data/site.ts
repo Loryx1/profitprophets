@@ -7,13 +7,13 @@
  */
 
 export const site = {
-  /** Firmenname, solange es keinen gibt: Platzhalter. */
-  name: '[Markenname]',
+  /** Markenname. */
+  name: 'The Profit Prophets',
   /** Kurzer Zusatz unter dem Namen (Wortmarke im Header). */
-  claim: 'Vermögen · Vorsorge · Absicherung',
+  claim: 'Persönlich • Ganzheitlich • Zukunftsorientiert',
   /** Standard-Beschreibung für Suchmaschinen. */
   description:
-    'Drei Menschen, die Sie bei Vermögensaufbau, Vorsorge und Absicherung begleiten. Persönlich, verständlich und über viele Jahre. Jetzt ein erstes Gespräch anfragen.',
+    'Drei Menschen begleiten Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit. Persönlich, verständlich, über viele Jahre. Jetzt ein erstes Gespräch anfragen.',
   /** Entwurfsmodus: zeigt die Entwurfsleiste und setzt noindex. Vor Livegang auf false. */
   draft: true,
 
@@ -215,7 +215,7 @@ export const process = [
   {
     when: 'Beim ersten Treffen',
     title: 'Persönliches Erstgespräch',
-    text: 'Wir lernen uns kennen, vor Ort oder per Video. Sie erzählen, was Sie beschäftigt. [Dauer und Kosten des Erstgesprächs ergänzen.]',
+    text: 'Wir lernen uns kennen, vor Ort oder per Video. Sie erzählen, was Sie beschäftigt. Das Gespräch ist kostenlos. [Dauer des Erstgesprächs ergänzen.]',
   },
   {
     when: 'Danach',
@@ -250,23 +250,23 @@ export const testimonials = [
 
 export const faq = [
   {
+    q: 'Lohnt sich das auch bei geringem Einkommen?',
+    a: 'Gerade bei geringem Einkommen lohnt sich ein klarer Plan, wie Sie Ihr Geld am besten einsetzen.',
+  },
+  {
     q: 'Was kostet ein erstes Gespräch?',
-    a: '[Antwort des Teams ergänzen: ob das Erstgespräch kostenfrei ist und wie die Arbeit später vergütet wird.]',
+    a: 'Das Gespräch ist kostenlos.',
   },
   {
     q: 'Muss ich mich nach dem Gespräch entscheiden?',
-    a: 'Nein. Das erste Gespräch dient dem Kennenlernen. Sie entscheiden in Ruhe, ob und wie es weitergeht. [Vom Team bestätigen lassen.]',
+    a: 'Nein.',
   },
   {
     q: 'Welche Unterlagen brauche ich?',
-    a: 'Für das erste Gespräch keine. Wenn wir weitermachen, sagen wir Ihnen genau, was hilfreich ist. [Vom Team bestätigen lassen.]',
+    a: 'Für das erste Gespräch brauchen wir keine Unterlagen von Ihnen.',
   },
   {
     q: 'Treffen wir uns persönlich oder online?',
-    a: '[Antwort ergänzen: vor Ort, bei Ihnen zu Hause, per Video oder Telefon.]',
-  },
-  {
-    q: 'Lohnt sich das auch mit kleinem Budget?',
-    a: 'Gerade am Anfang lohnt sich ein klarer Plan, weil kleine Beträge mit der Zeit Gewicht bekommen. [Vom Team bestätigen lassen.]',
+    a: 'Termine sind bei Ihnen zu Hause, per Video oder vor Ort an unseren Standorten in Heilbronn oder Stuttgart möglich.',
   },
 ];

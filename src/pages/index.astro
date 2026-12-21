@@ -14,7 +14,7 @@ const c = site.contact;
   <section class="hero" aria-labelledby="hero-title" data-hold-for-intro>
     <div class="hero__inner">
       <h1 id="hero-title" class="hero__title" data-reveal="lines">Was später zählt, beginnt mit einem <em>guten Gespräch</em>.</h1>
-      <p class="hero__lede" data-reveal style="--i:2">Drei Menschen begleiten Sie bei Vermögensaufbau, Vorsorge und Absicherung. Persönlich, verständlich, über viele Jahre.</p>
+      <p class="hero__lede" data-reveal style="--i:2">Drei Menschen begleiten Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit. Persönlich, verständlich, über viele Jahre.</p>
       <div class="hero__actions" data-reveal style="--i:3">
         <a class="btn" href="/kontakt/#anfrage">Erstgespräch anfragen <Icon name="arrow" /></a>
         <a class="link" href="#spielbrett" data-scroll-exact>Ihren Weg ansehen <Icon name="arrow-down" /></a>
@@ -159,6 +159,15 @@ const c = site.contact;
     align-items: center;
     gap: var(--space-s) var(--space-l);
     margin-top: var(--space-s);
+  }
+  /* beide Einstiege etwa 15 % größer als die übrigen Buttons */
+  .hero__actions .btn {
+    min-height: 3.75rem;
+    padding: 1rem 1.85rem;
+    font-size: 1.15rem;
+  }
+  .hero__actions .link {
+    font-size: 1.15rem;
   }
   .hero__actions .link :global(svg) {
     transition: translate 0.3s var(--ease-out);
