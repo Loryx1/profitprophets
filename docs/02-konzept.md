@@ -89,3 +89,17 @@ Figuren heißen in dieser Fassung Messing, Tanne, Porzellan, Nebelblau (Platzhal
 ### Änderung 09.12.2026 (abends)
 
 Wunsch des Nutzers: Schrift mit leichtem Schlagschatten, Spielbrett nach seiner Skizze (oben herein, Schlenker, Schleife links, Bogen rechts, unten hinaus), kein Straßenlook, sondern ein normales Spielbrett mit Symbolen auf den Feldern und Hintergrunddetails statt einer stumpfen Fläche. Umgesetzt mit einzelnen Feldern (Hauptfelder mit Symbol, Schrittfelder dazwischen) auf einem bedruckten Brett mit Teich, Hainen und Häusern. Die Symbole sind gestalterische Platzhalter.
+
+### Änderung 21.12.2026
+
+Vorgaben des Nutzers, umgesetzt:
+- Markenname „The Profit Prophets“, Untertitel „Persönlich • Ganzheitlich • Zukunftsorientiert“.
+- Einleitung: „Drei Menschen begleiten Sie bei Ihren Zielen, individuellen Chancen und finanzieller Unabhängigkeit. Persönlich, verständlich, über viele Jahre.“
+- „Erstgespräch anfragen“ und „Ihren Weg ansehen“ etwa 15 % größer.
+- Porträts auf der Startseite gleich hoch (alle gleichgestellt), Form wie ein Spielfeld mit Messingrahmen. Auf „Über uns“ ein viertes, leeres Porträt mit Fragezeichen: „Sie denken, Sie passen zu uns? Melden Sie sich!“ mit Link zur neuen Karriereseite.
+- Spielfelder: Lebensabschnitte (grün-gold) Azubis & Studierende, Arbeitnehmer, Beamte & Öffentlicher Dienst, Unternehmen, Kontakt / Bewerber; Themen (gold-grün) Altersvorsorge, Investment, Gesundheitsversorgung, Immobilien, Absicherung. Reihenfolge abwechselnd (Antwort des Nutzers), dazwischen je ein Füllerfeld.
+- Abzweigung am Ende: „Werden Sie Kunde oder Bewerber?“, Bewerber-Zweig führt auf `/karriere/` (Antwort des Nutzers).
+- Figuren: Sparschwein, Haus, Auto, Bankgebäude (ohne fertige 3D-Modelle, aus Grundkörpern gebaut).
+- Achterbahn als Deko links unten, Kurven geglättet.
+- Häufige Fragen nach Vorgabe. Ansprache durchgehend „Sie“ (Antwort des Nutzers), auch dort, wo die Vorgabe „du“ hatte.
+- Die fünf Themen ersetzen auch Leistungen und Detailseiten (Antwort des Nutzers). Kurztexte vorläufig, Details als Platzhalter.
