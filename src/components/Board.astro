@@ -4,7 +4,7 @@
  * Ohne JavaScript oder WebGL bleibt die Liste aller Stationen als normaler Inhalt stehen.
  */
 import Icon from './Icon.astro';
-import { fields } from '../data/board';
+import { fields, STEPS } from '../data/board';
 ---
 <section id="spielbrett" class="board" data-board aria-labelledby="board-title">
   <div class="board__stage" data-board-stage></div>
@@ -25,7 +25,7 @@ import { fields } from '../data/board';
     <button type="button" class="btn board__spin" data-board-spin disabled>Rad drehen <Icon name="redo" /></button>
     <div class="board__nav" data-board-nav hidden>
       <button type="button" class="board__icon" data-board-prev aria-label="Ein Feld zurück"><Icon name="arrow-left" /></button>
-      <span class="board__count" data-board-count aria-hidden="true">Feld 1 von {fields.length}</span>
+      <span class="board__count" data-board-count aria-hidden="true">Feld 1 von {STEPS}</span>
       <button type="button" class="btn board__next" data-board-next><span data-label>Nächstes Feld</span> <Icon name="arrow" /></button>
       <span class="board__sep" aria-hidden="true"></span>
       <button type="button" class="board__text" data-board-view aria-pressed="false"><Icon name="overview" /><span data-label>Ganzes Brett</span></button>
@@ -40,6 +40,11 @@ import { fields } from '../data/board';
       <p class="board-info__moment" data-info-moment></p>
       <p class="board-info__text" data-info-text></p>
       <a class="btn btn--linen board-info__more" data-info-more href="/leistungen/"><span data-label>Mehr erfahren</span> <Icon name="arrow" /></a>
+      <!-- nur an der Abzweigung: Wahl des Wegs -->
+      <div class="board-info__choice" data-info-choice hidden>
+        <button type="button" class="btn" data-choose="kunde">Weiter als Kunde <Icon name="arrow" /></button>
+        <button type="button" class="btn btn--linen" data-choose="bewerber">Weiter als Bewerber <Icon name="arrow" /></button>
+      </div>
     </div>
   </aside>
 
@@ -48,7 +53,7 @@ import { fields } from '../data/board';
   <details class="board__list" open data-board-list>
     <summary>Alle Stationen als Liste</summary>
     <ol role="list">
-      {fields.filter((f) => f.kind === 'life' || f.kind === 'goal').map((f) => (
+      {fields.filter((f) => f.href).map((f) => (
         <li>
           <a href={f.href}>
             <span class="board__list-title">{f.title}</span>
@@ -226,6 +231,21 @@ import { fields } from '../data/board';
   }
   .board-info__more[hidden] {
     display: none;
+  }
+  .board-info__choice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .board-info__choice[hidden] {
+    display: none;
+  }
+  .board-info__choice .btn {
+    min-height: 2.9rem;
+    padding: 0.7rem 1.1rem;
+    font-size: 0.9375rem;
   }
   .board-info[data-kind='filler'] .board-info__title {
     font-size: var(--step-1);

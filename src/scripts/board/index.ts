@@ -2,7 +2,7 @@
 // Infofenster neben dem aktuellen Feld. Die 3D-Szene wird sofort im Hintergrund
 // geladen (der Ladescreen wartet darauf), gezeichnet wird nur, solange das Brett
 // sichtbar ist. Ohne WebGL bleibt die Liste aller Stationen stehen.
-import { fields, pieces } from '../../data/board';
+import { fields, pieces, FORK, nextOf, prevOf, isGoal, STEPS, stepNo } from '../../data/board';
 import type { BoardScene } from './scene';
 
 declare global {
@@ -33,6 +33,7 @@ export function initBoard() {
   const infoText = info.querySelector<HTMLElement>('[data-info-text]')!;
   const infoMore = info.querySelector<HTMLAnchorElement>('[data-info-more]')!;
   const infoMoreLabel = infoMore.querySelector<HTMLElement>('[data-label]')!;
+  const infoChoice = info.querySelector<HTMLElement>('[data-info-choice]')!;
   const leader = root.querySelector<SVGLineElement>('[data-board-leader] line')!;
   const leaderDot = root.querySelector<SVGCircleElement>('[data-board-leader] circle')!;
   const leaderSvg = root.querySelector<SVGSVGElement>('[data-board-leader]')!;
@@ -81,7 +82,12 @@ export function initBoard() {
     const s = scene!;
     s.setClickable((h: Hit) => {
       if (h.type === 'wheel') return state === 'idle';
-      return state === 'playing' && h.index !== s.current() && h.index <= s.current() + 1;
+      const c = s.current();
+      if (state !== 'playing' || h.index === c) return false;
+      // vorwärts nur auf die nächsten Felder, zurück auf jedes Feld des eigenen Wegs
+      if (nextOf(c).includes(h.index)) return true;
+      if (isGoal(h.index)) return false;
+      return isGoal(c) ? h.index <= FORK : h.index < c;
     });
     s.onPick((h: Hit) => {
       if (h.type === 'wheel') spin();
@@ -90,8 +96,19 @@ export function initBoard() {
     s.onFrame(place);
 
     spinBtn.addEventListener('click', spin);
-    nextBtn.addEventListener('click', () => go(s.current() + 1));
-    prevBtn.addEventListener('click', () => go(s.current() - 1));
+    const forward = () => {
+      const nx = nextOf(s.current());
+      if (nx.length === 1) go(nx[0]);
+    };
+    const back = () => {
+      const p = prevOf(s.current());
+      if (p !== null) go(p);
+    };
+    nextBtn.addEventListener('click', forward);
+    prevBtn.addEventListener('click', back);
+    infoChoice.querySelectorAll<HTMLButtonElement>('[data-choose]').forEach((b) =>
+      b.addEventListener('click', () => go(fields.findIndex((f) => f.branch === b.dataset.choose))),
+    );
     viewBtn.addEventListener('click', () => {
       overview = !overview;
       viewBtn.setAttribute('aria-pressed', String(overview));
@@ -103,8 +120,8 @@ export function initBoard() {
     resetBtn.addEventListener('click', reset);
     root.addEventListener('keydown', (e) => {
       if (state !== 'playing' || (e.target as HTMLElement).closest('a')) return;
-      if (e.key === 'ArrowRight') (e.preventDefault(), go(s.current() + 1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), go(s.current() - 1));
+      if (e.key === 'ArrowRight') (e.preventDefault(), forward());
+      if (e.key === 'ArrowLeft') (e.preventDefault(), back());
     });
 
     // nur zeichnen, solange das Brett sichtbar ist
@@ -235,13 +252,20 @@ export function initBoard() {
     const s = scene!;
     const c = s.current();
     const busy = state === 'walking';
+    const nx = nextOf(c);
     prevBtn.disabled = busy || c === 0;
-    nextBtn.disabled = busy || c >= fields.length - 1;
-    count.textContent = `Feld ${c + 1} von ${fields.length}`;
-    nextLabel.textContent = c === 0 ? 'Los geht’s' : c >= fields.length - 1 ? 'Am Ziel' : 'Nächstes Feld';
+    nextBtn.disabled = busy || nx.length !== 1;
+    count.textContent = `Feld ${stepNo(c)} von ${STEPS}`;
+    nextLabel.textContent = c === 0 ? 'Los geht’s' : c === FORK ? 'Weg wählen' : isGoal(c) ? 'Am Ziel' : 'Nächstes Feld';
     if (state === 'playing') {
-      s.setNext(c < fields.length - 1 ? c + 1 : null);
-      setHint(c < fields.length - 1 ? 'Wählen Sie das leuchtende Feld oder „Nächstes Feld“.' : 'Sie sind am Ziel. Drehen Sie neu oder sehen Sie sich das ganze Brett an.');
+      s.setNext(nx.length ? nx : null);
+      setHint(
+        c === FORK
+          ? 'Werden Sie Kunde oder Bewerber? Wählen Sie einen der beiden Wege.'
+          : isGoal(c)
+            ? 'Sie sind am Ziel. Drehen Sie neu oder sehen Sie sich das ganze Brett an.'
+            : 'Wählen Sie das leuchtende Feld oder „Nächstes Feld“.',
+      );
     }
   }
 
@@ -253,6 +277,7 @@ export function initBoard() {
     infoMoment.hidden = !f.moment;
     infoText.textContent = f.text;
     info.dataset.kind = f.kind;
+    infoChoice.hidden = i !== FORK;
     if (f.href) {
       infoMore.hidden = false;
       infoMore.href = f.href;
@@ -266,7 +291,7 @@ export function initBoard() {
     place();
     // nächstes Bild: einblenden
     requestAnimationFrame(() => info.classList.add('is-open'));
-    announce(`Feld ${i + 1} von ${fields.length}: ${f.title}. ${f.text}`);
+    announce(`Feld ${stepNo(i)} von ${STEPS}: ${f.title}. ${f.text}`);
   }
   function hideInfo() {
     shown = -1;

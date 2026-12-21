@@ -1,7 +1,8 @@
 // Spielbrett in Echtzeit-3D (three.js), helle Fassung.
 // Ein bedrucktes Spielbrett mit Landschaft (Wiesen, Höhenlinien, Teich, Haine, Häuser).
-// Der Weg besteht aus einzelnen Spielfeldern: 16 Hauptfelder mit Symbol und Namen,
-// dazwischen kleine farbige Schrittfelder. Wegform nach der Skizze des Nutzers (09.12.2026).
+// Der Weg besteht aus einzelnen Spielfeldern: Hauptfelder mit Symbol und Namen,
+// dazwischen kleine farbige Schrittfelder. Wegform nach der Skizze des Nutzers (09.12.2026),
+// seit 21.12.2026 mit runderen Kurven und einer Abzweigung am Ende (Kunde / Bewerber).
 // Gezeichnet wird nur, wenn sich etwas bewegt (Kamera, Figur, Scheibe, Hover).
 import * as THREE from 'three';
 import { studioEnvironment, contactShadowTexture } from '../three/studio';
@@ -27,7 +28,8 @@ export type BoardScene = {
   onPick(fn: (hit: { type: 'wheel' } | { type: 'field'; index: number }) => void): void;
   onFrame(fn: () => void): void;
   setClickable(fn: (hit: { type: 'wheel' } | { type: 'field'; index: number }) => boolean): void;
-  setNext(i: number | null): void;
+  /** Leuchtrand an den nächsten Feldern (an der Abzweigung zwei). */
+  setNext(i: number | number[] | null): void;
   current(): number;
   reset(): void;
 };
@@ -39,26 +41,59 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 
 // ---------------------------------------------------------------- Weg
 // Skizze des Nutzers in Pixeln: oben herein, ein Schlenker, eine Schleife links um
-// den Teich, ein großer Bogen rechts, unten hinaus. K rechnet in Welteinheiten um.
+// den Teich, ein großer Bogen rechts, unten zur Abzweigung. K rechnet in Welteinheiten um.
+// Die Punkte sind so gesetzt, dass keine Kurve enger als etwa 130 Einheiten wird
+// (halbe Feldbreite 100), sonst knicken die Felder an der Innenseite.
 const SKETCH: [number, number][] = [
-  [545, 10], [530, 45], [470, 70], [435, 100], [465, 135], [545, 160], [605, 195], [612, 232],
-  [570, 258], [470, 262], [370, 268], [305, 292], [278, 340], [292, 395], [340, 425], [392, 405],
+  [545, 10], [528, 40], [472, 52], [428, 68], [404, 98], [414, 132], [452, 154], [545, 166], [598, 180], [626, 210], [617, 246],
+  [572, 262], [470, 262], [370, 268], [305, 292], [278, 340], [292, 395], [340, 425], [392, 405],
   [412, 360], [445, 330], [540, 322], [625, 330], [662, 370], [660, 420], [625, 452], [545, 465],
-  [470, 488], [452, 520], [490, 545], [580, 545], [650, 560], [685, 600], [690, 640],
+  [482, 470], [442, 481], [418, 506], [418, 538], [446, 562], [520, 570], [580, 560],
+];
+// Abzweigung am Ende des Stamms: je Arm die Drehung der Abgangsrichtung (Bogenmaß)
+// und die Skizzenpunkte bis zum Ziel. Arm 1 = Kunde (nach rechts), Arm 2 = Bewerber (nach unten).
+const ARMS: { turn: number; pts: [number, number][] }[] = [
+  { turn: -0.55, pts: [[680, 520], [735, 548]] },
+  { turn: 0.85, pts: [[614, 610], [590, 640], [550, 650]] },
 ];
 const K = 4.4;
-const WAY = SKETCH.map(([x, y]) => new THREE.Vector3((x - 480) * K, 0, (y - 325) * K));
-const WAY_CURVE = new THREE.CatmullRomCurve3(WAY, false, 'centripetal');
-const TRACK_LEN = WAY_CURVE.getLength();
+const toWorld = ([x, y]: [number, number]) => new THREE.Vector3((x - 480) * K, 0, (y - 325) * K);
+/** Dicht abtasten, leicht glätten (Enden bleiben fest) und daraus eine ruhige Kurve bauen. */
+function smoothCurve(pts: THREE.Vector3[], iter: number, fixStart = 1, fixEnd = 1) {
+  const raw = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  let p = raw.getSpacedPoints(Math.round(raw.getLength() / 20)).map((v) => [v.x, v.z]);
+  for (let k = 0; k < iter; k++) {
+    const q = p.map((a) => a.slice());
+    for (let i = fixStart; i < p.length - fixEnd; i++) {
+      q[i][0] += 0.5 * ((p[i - 1][0] + p[i + 1][0]) / 2 - p[i][0]);
+      q[i][1] += 0.5 * ((p[i - 1][1] + p[i + 1][1]) / 2 - p[i][1]);
+    }
+    p = q;
+  }
+  const sel = p.filter((_, i) => i % 4 === 0 || i === p.length - 1).map(([x, z]) => new THREE.Vector3(x, 0, z));
+  return new THREE.CatmullRomCurve3(sel, false, 'centripetal');
+}
+/** Wege: 0 = Stamm, 1 = Arm Kunde, 2 = Arm Bewerber. Die Arme beginnen in der Mitte des letzten Stammfelds. */
+const CURVES: THREE.CatmullRomCurve3[] = [smoothCurve(SKETCH.map(toWorld), 20)];
+{
+  const end = CURVES[0].getPointAt(1), tan = CURVES[0].getTangentAt(1);
+  for (const a of ARMS) {
+    const d = tan.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -a.turn);
+    CURVES.push(smoothCurve([end.clone(), end.clone().addScaledVector(d, 120), ...a.pts.map(toWorld)], 25, 6, 1));
+  }
+}
+const LENS = CURVES.map((c) => c.getLength());
+const TRACK_LEN = LENS[0];
 const _p = new THREE.Vector3(), _t = new THREE.Vector3();
-/** Punkt und Laufrichtung auf dem Weg: x, z, tx, tz. Vor dem Anfang und nach dem Ende geradeaus weiter. */
-function trackAt(s: number): [number, number, number, number] {
-  const u = clamp(s / TRACK_LEN);
-  WAY_CURVE.getPointAt(u, _p);
-  WAY_CURVE.getTangentAt(u, _t);
+/** Punkt und Laufrichtung auf Weg `w`: x, z, tx, tz. Vor dem Anfang und nach dem Ende geradeaus weiter. */
+function trackAt(s: number, w = 0): [number, number, number, number] {
+  const L = LENS[w];
+  const u = clamp(s / L);
+  CURVES[w].getPointAt(u, _p);
+  CURVES[w].getTangentAt(u, _t);
   const l = Math.hypot(_t.x, _t.z) || 1;
   const tx = _t.x / l, tz = _t.z / l;
-  const over = s < 0 ? s : s > TRACK_LEN ? s - TRACK_LEN : 0;
+  const over = s < 0 ? s : s > L ? s - L : 0;
   return [_p.x + tx * over, _p.z + tz * over, tx, tz];
 }
 
@@ -74,13 +109,13 @@ const WHEEL = { x: -748, z: -946 };
 
 /** Ein Feld als Kachel, die der Krümmung des Wegs folgt.
  *  Gruppe 0 = Oberseite (UV: u quer, v in Laufrichtung), Gruppe 1 = Fase, Seiten, Stirnflächen. */
-function tileGeometry(s0: number, s1: number, w: number, h: number, steps = 12) {
+function tileGeometry(s0: number, s1: number, w: number, h: number, steps = 12, way = 0) {
   const hw = w / 2, b = 3;
   const prof: [number, number][] = [[-hw, 0], [-hw, h - b], [-hw + b, h], [hw - b, h], [hw, h - b], [hw, 0]];
   const P = prof.length;
   const pos: number[] = [], uv: number[] = [], top: number[] = [], rest: number[] = [];
   for (let i = 0; i <= steps; i++) {
-    const [x, z, tx, tz] = trackAt(s0 + ((s1 - s0) * i) / steps);
+    const [x, z, tx, tz] = trackAt(s0 + ((s1 - s0) * i) / steps, way);
     for (const [o, y] of prof) {
       pos.push(x - tz * o, y, z + tx * o);
       uv.push((o + hw) / w, i / steps);
@@ -113,10 +148,10 @@ function tileGeometry(s0: number, s1: number, w: number, h: number, steps = 12) 
   return geo;
 }
 /** Flaches Band entlang des Wegs (Leuchtrand für das nächste Feld). */
-function stripGeometry(s0: number, s1: number, w: number, y: number, steps = 14) {
+function stripGeometry(s0: number, s1: number, w: number, y: number, steps = 14, way = 0) {
   const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= steps; i++) {
-    const [x, z, tx, tz] = trackAt(s0 + ((s1 - s0) * i) / steps);
+    const [x, z, tx, tz] = trackAt(s0 + ((s1 - s0) * i) / steps, way);
     pos.push(x + (tz * w) / 2, y, z - (tx * w) / 2, x - (tz * w) / 2, y, z + (tx * w) / 2);
   }
   for (let i = 0; i < steps; i++) {
@@ -199,11 +234,14 @@ function drawLines(g: CanvasRenderingContext2D, lines: string[], fs: number, cx:
 }
 
 type Ctx = CanvasRenderingContext2D;
-type Look = { bg: string; ink: string; inkMetal: boolean; frame: string };
+type Look = { bg: string; ink: string; inkMetal: boolean; frame: string; bgMetal?: boolean };
 const LOOKS: Record<Field['kind'], Look> = {
   start: { bg: '#eadfc8', ink: '#24372e', inkMetal: false, frame: '#a8834d' },
   filler: { bg: '#f9f6ef', ink: '#24372e', inkMetal: false, frame: '#b7a07a' },
-  life: { bg: '#24372e', ink: '#dcc08a', inkMetal: true, frame: '#dcc08a' },
+  // Lebensabschnitt: Tannengrün mit Gold
+  stage: { bg: '#24372e', ink: '#dcc08a', inkMetal: true, frame: '#dcc08a' },
+  // Thema: Gold mit Tannengrün
+  topic: { bg: '#dcc085', ink: '#1f3328', inkMetal: false, frame: '#24372e', bgMetal: true },
   goal: { bg: '#5f7356', ink: '#fbf8f2', inkMetal: false, frame: '#e7cf9c' },
 };
 
@@ -361,6 +399,92 @@ function drawIcon(g: Ctx, name: string, cx: number, cy: number, size: number) {
       line([0.86, 0.12, 0.68, 0.32, 0.46, 0.2]);
       break;
     }
+    case 'diploma': {
+      // gerolltes Zeugnis mit Schleife
+      B(); g.roundRect(-0.95, -0.5, 1.9, 0.6, 0.3); g.stroke();
+      B(); g.ellipse(0.66, -0.2, 0.14, 0.3, 0, 0, Math.PI * 2); g.stroke();
+      line([-0.12, -0.5, -0.12, 0.1]);
+      line([0.12, -0.5, 0.12, 0.1]);
+      line([-0.04, 0.1, -0.34, 0.82]);
+      line([0.04, 0.1, 0.34, 0.82]);
+      break;
+    }
+    case 'cap': {
+      B(); g.moveTo(-1, -0.32); g.lineTo(0, -0.78); g.lineTo(1, -0.32); g.lineTo(0, 0.12); g.closePath(); g.fill();
+      B(); g.moveTo(-0.56, -0.08); g.lineTo(-0.56, 0.42); g.quadraticCurveTo(0, 0.78, 0.56, 0.42); g.lineTo(0.56, -0.08); g.stroke();
+      line([0.82, -0.26, 0.82, 0.42]);
+      circle(0.82, 0.52, 0.1, true);
+      break;
+    }
+    case 'coin': {
+      circle(0, 0, 0.86);
+      B(); g.arc(0.12, 0, 0.36, Math.PI * 0.28, Math.PI * 1.72); g.stroke();
+      line([-0.46, -0.1, 0.12, -0.1]);
+      line([-0.46, 0.12, 0.12, 0.12]);
+      break;
+    }
+    case 'dome': {
+      line([-0.95, 0.86, 0.95, 0.86]);
+      line([-0.82, 0.06, 0.82, 0.06]);
+      for (const x of [-0.6, -0.2, 0.2, 0.6]) line([x, 0.18, x, 0.74]);
+      B(); g.arc(0, 0.02, 0.52, Math.PI, Math.PI * 2); g.stroke();
+      line([0, -0.5, 0, -0.9]);
+      B(); g.moveTo(0, -0.92); g.lineTo(0.34, -0.81); g.lineTo(0, -0.7); g.closePath(); g.fill();
+      break;
+    }
+    case 'factory': {
+      B();
+      g.moveTo(-0.95, 0.86); g.lineTo(-0.95, -0.04); g.lineTo(-0.48, 0.24); g.lineTo(-0.48, -0.04); g.lineTo(-0.01, 0.24);
+      g.lineTo(-0.01, -0.04); g.lineTo(0.42, 0.24); g.lineTo(0.42, -0.86); g.lineTo(0.8, -0.86); g.lineTo(0.8, 0.86); g.closePath();
+      g.stroke();
+      for (const x of [-0.72, -0.25, 0.2]) {
+        B(); g.rect(x - 0.1, 0.44, 0.2, 0.2); g.fill();
+      }
+      break;
+    }
+    case 'heart': {
+      B(); g.moveTo(0, 0.86); g.bezierCurveTo(-1.15, 0.08, -0.72, -0.92, 0, -0.36); g.bezierCurveTo(0.72, -0.92, 1.15, 0.08, 0, 0.86); g.stroke();
+      line([0, -0.08, 0, 0.42]);
+      line([-0.25, 0.17, 0.25, 0.17]);
+      break;
+    }
+    case 'stroller': {
+      B(); g.moveTo(-0.85, -0.12); g.lineTo(0.55, -0.12); g.quadraticCurveTo(0.55, 0.42, -0.12, 0.42); g.quadraticCurveTo(-0.85, 0.42, -0.85, -0.12); g.stroke();
+      B(); g.moveTo(-0.85, -0.12); g.quadraticCurveTo(-0.85, -0.82, -0.14, -0.82); g.lineTo(-0.14, -0.12); g.closePath(); g.fill();
+      line([0.55, -0.12, 0.88, -0.62]);
+      circle(-0.5, 0.72, 0.17);
+      circle(0.28, 0.72, 0.17);
+      break;
+    }
+    case 'car': {
+      B();
+      g.moveTo(-0.95, 0.38); g.lineTo(-0.95, 0.0); g.lineTo(-0.6, -0.1); g.lineTo(-0.34, -0.52); g.lineTo(0.36, -0.52);
+      g.lineTo(0.62, -0.1); g.lineTo(0.95, 0.0); g.lineTo(0.95, 0.38); g.closePath();
+      g.stroke();
+      line([0, -0.52, 0, -0.1]);
+      circle(-0.52, 0.42, 0.2, true);
+      circle(0.52, 0.42, 0.2, true);
+      break;
+    }
+    case 'pig': {
+      B(); g.ellipse(-0.06, 0.08, 0.74, 0.54, 0, 0, Math.PI * 2); g.stroke();
+      B(); g.roundRect(0.66, -0.06, 0.26, 0.32, 0.08); g.stroke();
+      B(); g.moveTo(0.16, -0.36); g.lineTo(0.34, -0.74); g.lineTo(0.48, -0.3); g.closePath(); g.fill();
+      line([-0.44, 0.58, -0.44, 0.86]);
+      line([0.3, 0.58, 0.3, 0.86]);
+      line([-0.34, -0.26, 0.02, -0.26]);
+      circle(0.42, -0.06, 0.07, true);
+      B(); g.moveTo(-0.8, -0.02); g.quadraticCurveTo(-1.06, -0.16, -0.92, -0.32); g.stroke();
+      break;
+    }
+    case 'bank': {
+      B(); g.moveTo(-0.95, -0.34); g.lineTo(0, -0.9); g.lineTo(0.95, -0.34); g.closePath(); g.stroke();
+      line([-0.86, -0.18, 0.86, -0.18]);
+      for (const x of [-0.6, -0.2, 0.2, 0.6]) line([x, -0.02, x, 0.6]);
+      line([-0.86, 0.76, 0.86, 0.76]);
+      circle(0, -0.52, 0.09, true);
+      break;
+    }
     case 'star': {
       B();
       for (let i = 0; i < 10; i++) {
@@ -391,14 +515,14 @@ function fieldTextures(f: Field) {
   g.fillRect(0, 0, S, S);
   grain(g, S, S, 0.05, 2600);
   // ORM: G = Rauheit, B = Metall
-  og.fillStyle = f.kind === 'filler' ? 'rgb(0,110,0)' : 'rgb(0,72,0)';
+  og.fillStyle = f.kind === 'filler' ? 'rgb(0,110,0)' : L.bgMetal ? 'rgb(0,66,135)' : 'rgb(0,72,0)';
   og.fillRect(0, 0, S, S);
   const inkOrm = L.inkMetal ? 'rgb(0,70,255)' : 'rgb(0,60,0)';
   const both = (fn: (x: Ctx, orm: boolean) => void) => {
     fn(g, false);
     fn(og, true);
   };
-  const dark = f.kind === 'life' || f.kind === 'goal';
+  const dark = f.kind === 'stage' || f.kind === 'goal';
   const shadow = (x: Ctx, on: boolean) => {
     x.shadowColor = on ? (dark ? 'rgba(0,0,0,0.5)' : 'rgba(36,55,46,0.3)') : 'transparent';
     x.shadowBlur = on ? 8 : 0;
@@ -420,7 +544,7 @@ function fieldTextures(f: Field) {
     shadow(x, !orm);
     drawIcon(x, f.icon, 256, 196, 190);
   });
-  const size = f.kind === 'life' ? 60 : f.kind === 'filler' ? 66 : 84;
+  const size = f.kind === 'stage' || f.kind === 'topic' ? 60 : f.kind === 'filler' ? 66 : 84;
   g.textAlign = og.textAlign = 'center';
   g.textBaseline = og.textBaseline = 'middle';
   const { lines, fs } = fitText(g, f.label, size, 400, 560);
@@ -553,12 +677,15 @@ function boardTexture(S: number, pond: { x: number; z: number; r: number }, rose
     g.lineWidth = w * sc;
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    g.beginPath();
-    for (let s = -160; s <= TRACK_LEN + 160; s += 20) {
-      const [x, z] = trackAt(s);
-      s > -160 ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z));
+    for (let w = 0; w < CURVES.length; w++) {
+      g.beginPath();
+      const a = w ? 0 : -160, b = LENS[w] + (w ? 120 : 0);
+      for (let s = a; s <= b; s += 20) {
+        const [x, z] = trackAt(s, w);
+        s > a ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z));
+      }
+      g.stroke();
     }
-    g.stroke();
   };
   bed(WAY_W + 90, 'rgba(150,165,132,0.16)');
   bed(WAY_W + 36, 'rgba(110,128,98,0.2)');
@@ -644,68 +771,94 @@ function boardTexture(S: number, pond: { x: number; z: number; r: number }, rose
 }
 
 // ---------------------------------------------------------------- Figuren
-type Profile = { pts: [number, number][]; segs: number; flat?: boolean };
+// Vier Figuren auf gemeinsamem Sockel: Sparschwein, Haus, Auto, Bankgebäude.
+// Aus einfachen Körpern gebaut, Blickrichtung +x (dorthin läuft die Figur).
+const PIECE_ICONS = ['pig', 'house', 'car', 'bank'];
+const PIECE_LABELS = ['Sparschwein', 'Haus', 'Auto', 'Bank'];
 const BASE: [number, number][] = [
-  [0, 0], [30, 0], [31.5, 1.5], [31.5, 7], [29, 9.5], [24, 11], [21, 13.5], [21, 16], [17, 18],
+  [0, 0], [30, 0], [31.5, 1.5], [31.5, 7], [29, 9.5], [24, 11], [21, 13.5], [21, 16], [17, 18], [0, 18],
 ];
-const PROFILES: Profile[] = [
-  // Messing: schlanker Schaft, Kragen, Kugel
-  { pts: [...BASE, [12.5, 30], [9.5, 52], [9, 60], [16, 63], [16.5, 66], [10, 68.5], [9, 70], ...sphere(0, 86, 16.5, 12)], segs: 72 },
-  // Onyx: gerader Schaft, flache Krone mit Schale
-  { pts: [...BASE, [13, 30], [11, 56], [11, 66], [15, 72], [22, 82], [23, 86], [20, 88], [12, 86.5], [0, 85.5]], segs: 72 },
-  // Porzellan: Tropfen
-  { pts: [...BASE, [14, 26], [11.5, 44], [10, 55], [12, 60], ...ellipse(0, 80, 15.5, 23, 14)], segs: 72 },
-  // Bordeaux: facettiert, spitzer Kopf
-  { pts: [...BASE, [13.5, 28], [10.5, 50], [10, 58], [17, 61], [17, 64], [11, 66], [15, 74], [16, 82], [11, 94], [4, 101], [0, 103]], segs: 8, flat: true },
-];
-function sphere(cx: number, cy: number, r: number, n: number): [number, number][] {
-  const out: [number, number][] = [];
-  for (let k = 1; k <= n; k++) {
-    const a = -Math.PI / 2 + 0.35 + ((Math.PI - 0.35) * k) / n;
-    out.push([Math.max(0, cx + r * Math.cos(a)), cy + r * Math.sin(a)]);
-  }
-  out[out.length - 1] = [0, cy + r];
-  return out;
-}
-function ellipse(cx: number, cy: number, rx: number, ry: number, n: number): [number, number][] {
-  const out: [number, number][] = [];
-  for (let k = 1; k <= n; k++) {
-    const a = -Math.PI / 2 + 0.55 + ((Math.PI - 0.55) * k) / n;
-    out.push([Math.max(0, cx + rx * Math.cos(a)), cy + ry * Math.sin(a)]);
-  }
-  out[out.length - 1] = [0, cy + ry];
-  return out;
-}
-export const PIECE_PROFILES = PROFILES.map((p) => p.pts);
 
-function pieceMaterials(): THREE.Material[] {
-  return [
-    // Messing, Tanne, Porzellan, Nebelblau
-    new THREE.MeshPhysicalMaterial({ color: 0xd2ad6c, metalness: 1, roughness: 0.2 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x1d3529, metalness: 0.05, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    new THREE.MeshPhysicalMaterial({ color: 0xf6f1e8, metalness: 0, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.08, sheen: 0.3, sheenColor: new THREE.Color(0xfff8ee) }),
-    new THREE.MeshPhysicalMaterial({ color: 0x55707f, metalness: 0.1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.05 }),
-  ];
+function pieceMaterials() {
+  return {
+    rose: new THREE.MeshPhysicalMaterial({ color: 0xe8c3b4, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.08, sheen: 0.3, sheenColor: new THREE.Color(0xfff2ea) }),
+    roseDark: new THREE.MeshPhysicalMaterial({ color: 0xc99583, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.1 }),
+    porcelain: new THREE.MeshPhysicalMaterial({ color: 0xf6f1e8, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.08 }),
+    fir: new THREE.MeshPhysicalMaterial({ color: 0x1d3529, metalness: 0.05, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    mist: new THREE.MeshPhysicalMaterial({ color: 0x55707f, metalness: 0.1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x1e2a30, metalness: 0.2, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 }),
+    brass: new THREE.MeshPhysicalMaterial({ color: 0xd2ad6c, metalness: 1, roughness: 0.22 }),
+    ink: new THREE.MeshStandardMaterial({ color: 0x1b2420, roughness: 0.5 }),
+  };
+}
+type PieceMats = ReturnType<typeof pieceMaterials>;
+
+/** Dreieck in der z-y-Ebene, entlang x gezogen (Giebel zeigt nach vorn). */
+function gable(width: number, height: number, depth: number) {
+  const sh = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(0, height)]);
+  return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2).rotateY(Math.PI / 2);
 }
 
-function pieceMesh(i: number, mats: THREE.Material[], gold: THREE.Material) {
-  const p = PROFILES[i];
-  let geo: THREE.BufferGeometry = new THREE.LatheGeometry(p.pts.map(([x, y]) => new THREE.Vector2(x, y)), p.segs);
-  if (p.flat) {
-    geo = geo.toNonIndexed();
-    geo.computeVertexNormals();
+function pieceMesh(i: number, M: PieceMats) {
+  const g = new THREE.Group();
+  const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, setup?: (m: THREE.Mesh) => void) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    setup?.(m);
+    m.castShadow = true;
+    g.add(m);
+    return m;
+  };
+  // Sockel in der Farbe der Figur, mit Messingring
+  add(new THREE.LatheGeometry(BASE.map(([x, y]) => new THREE.Vector2(x, y)), 64), [M.rose, M.porcelain, M.mist, M.brass][i]);
+  add(new THREE.TorusGeometry(21.6, 1.2, 10, 64), i === 3 ? M.fir : M.brass, 0, 14.4, 0, (m) => (m.rotation.x = Math.PI / 2));
+  const Y = 18;
+  if (i === 0) {
+    // Sparschwein mit Münze im Schlitz
+    add(new THREE.SphereGeometry(22, 48, 32), M.rose, 0, Y + 26, 0, (m) => m.scale.set(1.3, 1, 0.98));
+    add(new THREE.CylinderGeometry(8.5, 9.5, 9, 32), M.rose, 30, Y + 24, 0, (m) => (m.rotation.z = Math.PI / 2));
+    add(new THREE.CylinderGeometry(8.4, 8.4, 0.8, 32), M.roseDark, 34.6, Y + 24, 0, (m) => (m.rotation.z = Math.PI / 2));
+    for (const z of [-3, 3]) add(new THREE.SphereGeometry(1.6, 12, 8), M.ink, 35, Y + 24, z);
+    for (const z of [-8, 8]) add(new THREE.SphereGeometry(1.9, 12, 8), M.ink, 25.5, Y + 33, z);
+    for (const z of [-9.5, 9.5]) add(new THREE.ConeGeometry(6, 11, 16), M.rose, 15, Y + 45, z, (m) => m.rotation.set(z > 0 ? 0.35 : -0.35, 0, -0.3));
+    for (const [x, z] of [[-14, -10], [-14, 10], [14, -10], [14, 10]]) add(new THREE.CylinderGeometry(4.6, 5.2, 12, 20), M.rose, x, Y + 6, z);
+    add(new THREE.BoxGeometry(13, 1.6, 3.2), M.ink, -2, Y + 47.4, 0);
+    add(new THREE.CylinderGeometry(6, 6, 1.6, 32), M.brass, -2, Y + 50, 0, (m) => (m.rotation.x = Math.PI / 2));
+    add(new THREE.TorusGeometry(4, 1.2, 8, 20, Math.PI * 1.4), M.rose, -29.5, Y + 30, 0);
+  } else if (i === 1) {
+    // Haus mit Satteldach, Tür und Fenstern nach vorn
+    add(new THREE.BoxGeometry(38, 28, 32), M.porcelain, 0, Y + 14, 0);
+    add(gable(40, 19, 44), M.fir, 0, Y + 28, 0);
+    add(new THREE.BoxGeometry(6, 12, 6), M.fir, -9, Y + 38, -8);
+    add(new THREE.BoxGeometry(1.2, 13, 8), M.brass, 19.2, Y + 6.5, 0);
+    for (const z of [-10, 10]) add(new THREE.BoxGeometry(1.2, 7, 7), M.glass, 19.2, Y + 19, z);
+    for (const z of [-16.2, 16.2]) for (const x of [-9, 9]) add(new THREE.BoxGeometry(7, 7, 1.2), M.glass, x, Y + 16, z);
+  } else if (i === 2) {
+    // Auto: Seitenprofil gezogen, Fenster als dunkles Band
+    const body = new THREE.Shape([
+      new THREE.Vector2(-28, 4), new THREE.Vector2(28, 4), new THREE.Vector2(30, 8), new THREE.Vector2(30, 14), new THREE.Vector2(22, 17),
+      new THREE.Vector2(13, 27), new THREE.Vector2(-12, 27), new THREE.Vector2(-20, 17), new THREE.Vector2(-29, 15), new THREE.Vector2(-30, 8),
+    ]);
+    add(new THREE.ExtrudeGeometry(body, { depth: 22, bevelEnabled: true, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 3 }).translate(0, 0, -11), M.mist, 0, Y, 0);
+    const cabin = new THREE.Shape([new THREE.Vector2(-18, 17.6), new THREE.Vector2(20.4, 17.6), new THREE.Vector2(12.2, 25.8), new THREE.Vector2(-11.2, 25.8)]);
+    add(new THREE.ExtrudeGeometry(cabin, { depth: 26.6, bevelEnabled: false }).translate(0, 0, -13.3), M.glass, 0, Y, 0);
+    for (const x of [-17, 17]) for (const z of [-12.6, 12.6]) {
+      add(new THREE.CylinderGeometry(7, 7, 5, 24), M.ink, x, Y + 7, z, (m) => (m.rotation.x = Math.PI / 2));
+      add(new THREE.CylinderGeometry(3, 3, 5.6, 16), M.brass, x, Y + 7, z, (m) => (m.rotation.x = Math.PI / 2));
+    }
+    for (const z of [-7.5, 7.5]) add(new THREE.SphereGeometry(2.3, 16, 10), M.brass, 30.6, Y + 11, z);
+  } else {
+    // Bankgebäude: Stufen, Säulen, Giebel aus Messing
+    add(new THREE.BoxGeometry(46, 3, 38), M.porcelain, 0, Y + 1.5, 0);
+    add(new THREE.BoxGeometry(42, 3, 34), M.porcelain, 0, Y + 4.5, 0);
+    add(new THREE.BoxGeometry(24, 22, 30), M.porcelain, -6, Y + 17, 0);
+    for (const z of [-12, -4, 4, 12]) add(new THREE.CylinderGeometry(2.5, 2.9, 22, 16), M.porcelain, 14, Y + 17, z);
+    add(new THREE.BoxGeometry(44, 4, 36), M.brass, 0, Y + 30, 0);
+    add(gable(36, 11, 42), M.brass, 0, Y + 32, 0);
+    add(new THREE.CylinderGeometry(3, 3, 1, 24), M.porcelain, 21.4, Y + 36, 0, (m) => (m.rotation.z = Math.PI / 2));
   }
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(geo, mats[i]);
-  body.castShadow = true;
-  group.add(body);
-  if (i === 3 || i === 1) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(i === 3 ? 17.2 : 21.4, 1.3, 12, 64), gold);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = i === 3 ? 62.5 : 14.2;
-    group.add(ring);
-  }
-  return group;
+  g.scale.setScalar(1.2);
+  return g;
 }
 
 // ---------------------------------------------------------------- Szene
@@ -789,7 +942,9 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     }
     pond.r = Math.max(70, md - WAY_W / 2 - 50);
   }
-  const rose = { x: -BX + 330, z: BZ - 330, r: 170 };
+  const rose = { x: BX - 300, z: BZ - 290, r: 150 };
+  // Achterbahn links unten (Deko), als Ellipse für die Freiflächen-Prüfung
+  const coaster = { x: -930, z: 960, rx: 470, rz: 330 };
 
   const boardTex = boardTexture(small ? 2048 : 3072, pond, rose, rnd);
   boardTex.repeat.set(1 / (2 * BX), 1 / (2 * BZ));
@@ -841,26 +996,38 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
   }
 
   // ---- Weg: Hauptfelder mit Symbol, dazwischen Schrittfelder
+  // Stamm: alle Felder ohne `branch` in Reihenfolge, das letzte ist die Abzweigung.
+  // Danach je Arm ein Ziel. Auf den Armen liegen Schrittfelder gleichmäßig verteilt.
   const n = fields.length;
-  const m = Math.max(2, Math.round(TRACK_LEN / ((n - 1) * 215))); // Abstand in Feldern zwischen zwei Hauptfeldern
-  const T = (n - 1) * m + 1;
+  const nT = fields.filter((f) => !f.branch).length;
+  const fork = nT - 1;
+  const m = Math.max(2, Math.round(TRACK_LEN / ((nT - 1) * 215))); // Abstand in Feldern zwischen zwei Hauptfeldern
+  const T = (nT - 1) * m + 1;
   const step = TRACK_LEN / (T - 1);
-  const half = (step - GAP) / 2;
-  const fieldS = fields.map((_, i) => i * m * step);
-  const fieldPos = fieldS.map((s) => {
-    const [x, z] = trackAt(s);
+  const armSteps = LENS.map((L, w) => (w === 0 ? T - 1 : Math.max(2, Math.round(L / step))));
+  const stepOf = LENS.map((L, w) => (w === 0 ? step : L / armSteps[w]));
+  const halfOf = stepOf.map((st) => (st - GAP) / 2);
+  const half = halfOf[0];
+  const fieldW = fields.map((f) => (f.branch === 'kunde' ? 1 : f.branch === 'bewerber' ? 2 : 0));
+  const fieldS = fields.map((_, i) => (fieldW[i] ? LENS[fieldW[i]] : i * m * step));
+  const fieldHalf = fieldW.map((w) => halfOf[w]);
+  const fieldAt = (i: number) => trackAt(fieldS[i], fieldW[i]);
+  const fieldPos = fields.map((_, i) => {
+    const [x, z] = fieldAt(i);
     return new THREE.Vector3(x, 0, z);
   });
-  /** Höhe der Feldoberseite an Stelle s (0 = Fuge). */
-  const tileTop = (s: number) => {
-    const j = Math.round(s / step);
-    if (Math.abs(s - j * step) > half) return 0;
-    return j % m === 0 ? PH : STEP_H;
+  /** Höhe der Feldoberseite an Stelle s auf Weg w (0 = Fuge). */
+  const tileTop = (s: number, w = 0) => {
+    const st = stepOf[w];
+    const j = Math.round(s / st);
+    if (Math.abs(s - j * st) > halfOf[w]) return 0;
+    if (w === 0) return j % m === 0 ? PH : STEP_H;
+    return j === 0 || j === armSteps[w] ? PH : STEP_H;
   };
   const fieldMeshes: THREE.Group[] = [];
   const fieldTopMats: THREE.MeshPhysicalMaterial[] = [];
   const hitTargets: THREE.Object3D[] = [];
-  const sideMat = (f: Field) => (f.kind === 'filler' ? porcelain : f.kind === 'life' ? lacquer : f.kind === 'start' ? sand : sageMat);
+  const sideMat = (f: Field) => (f.kind === 'filler' ? porcelain : f.kind === 'stage' ? lacquer : f.kind === 'topic' ? goldSatin : f.kind === 'start' ? sand : sageMat);
   fields.forEach((f, i) => {
     const g = new THREE.Group();
     const { map, orm } = fieldTextures(f);
@@ -875,7 +1042,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       clearcoat: f.kind === 'filler' ? 0.2 : 0.4,
       clearcoatRoughness: 0.08,
     });
-    const tile = new THREE.Mesh(tileGeometry(fieldS[i] - half, fieldS[i] + half, WAY_W, PH), [topMat, sideMat(f)]);
+    const tile = new THREE.Mesh(tileGeometry(fieldS[i] - fieldHalf[i], fieldS[i] + fieldHalf[i], WAY_W, PH, 12, fieldW[i]), [topMat, sideMat(f)]);
     tile.castShadow = true;
     tile.receiveShadow = true;
     tile.userData.index = i;
@@ -903,31 +1070,46 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       board.add(tile);
       k++;
     }
+    // Schrittfelder auf den beiden Armen der Abzweigung
+    for (let w = 1; w < CURVES.length; w++)
+      for (let j = 1; j < armSteps[w]; j++) {
+        const s = j * stepOf[w];
+        const tile = new THREE.Mesh(tileGeometry(s - halfOf[w], s + halfOf[w], WAY_W - 18, STEP_H, 8, w), [tops[k % 4], sides[k % 4]]);
+        tile.castShadow = true;
+        tile.receiveShadow = true;
+        board.add(tile);
+        k++;
+      }
   }
 
   // Leuchtrand für das nächste Feld (liegt unter den Feldern, sichtbar in Fugen und an den Seiten)
-  const haloGeos = fieldS.map((s) => stripGeometry(s - half - 18, s + half + 18, WAY_W + 36, 0.9));
-  const nextRing = new THREE.Mesh(
-    haloGeos[0],
-    new THREE.MeshBasicMaterial({ color: 0xd2ad6a, transparent: true, opacity: 0, depthWrite: false }),
-  );
-  let haloFor = 0;
-  board.add(nextRing);
-  let nextIndex: number | null = null;
+  const haloGeos = fields.map((_, i) => stripGeometry(fieldS[i] - fieldHalf[i] - 18, fieldS[i] + fieldHalf[i] + 18, WAY_W + 36, 0.9, 14, fieldW[i]));
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xd2ad6a, transparent: true, opacity: 0, depthWrite: false });
+  // zwei Ringe: an der Abzweigung leuchten beide Ziele
+  const nextRings = [0, 1].map(() => {
+    const r = new THREE.Mesh(haloGeos[0], ringMat);
+    r.visible = false;
+    board.add(r);
+    return r;
+  });
+  let haloFor = '';
+  let nextIndex: number[] = [];
 
   // ---- Landschaft: Haine, Häuser, Schilf am Teich
   const placed: [number, number, number][] = [];
   const pathPts: [number, number][] = [];
-  for (let s = -140; s <= TRACK_LEN + 140; s += 30) {
-    const [x, z] = trackAt(s);
-    pathPts.push([x, z]);
-  }
+  for (let w = 0; w < CURVES.length; w++)
+    for (let s = w ? 0 : -140; s <= LENS[w] + (w ? 140 : 20); s += 30) {
+      const [x, z] = trackAt(s, w);
+      pathPts.push([x, z]);
+    }
   const free = (x: number, z: number, r: number) => {
     if (Math.abs(x) > BX - 80 - r || Math.abs(z) > BZ - 80 - r) return false;
     for (const [qx, qz] of pathPts) if (Math.hypot(qx - x, qz - z) < WAY_W / 2 + 34 + r) return false;
     if (Math.hypot(x - WHEEL.x, z - WHEEL.z) < WR + 50 + r) return false;
     if (Math.hypot(x - pond.x, z - pond.z) < pond.r + 24 + r) return false;
     if (Math.hypot(x - rose.x, z - rose.z) < rose.r + 30 + r) return false;
+    if (((x - coaster.x) / (coaster.rx + r + 20)) ** 2 + ((z - coaster.z) / (coaster.rz + r + 20)) ** 2 < 1) return false;
     for (const [qx, qz, qr] of placed) if (Math.hypot(qx - x, qz - z) < qr + r + 6) return false;
     return true;
   };
@@ -954,7 +1136,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
   };
   fields.forEach((f, i) => {
     if (!['key', 'rings', 'house', 'birds'].includes(f.icon)) return;
-    const [x, z, tx, tz] = trackAt(fieldS[i]);
+    const [x, z, tx, tz] = fieldAt(i);
     const d = WAY_W / 2 + 100;
     for (const side of [1, -1]) if (tryHouse(x - tz * d * side, z + tx * d * side, Math.atan2(tx, tz))) break;
   });
@@ -1039,6 +1221,93 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     }
   }
 
+  // ---- Achterbahn (Deko links unten): geschlossene Strecke mit Looping, Lifthügel, Gefälle und
+  // Kamelbuckel, Messingschienen auf Porzellanstützen, kleiner Zug am Bahnhof
+  {
+    const LX = -70, LR = 72, LY = 40, LZ = 238; // Looping: Mitte, Radius, Einfahrt
+    const loop: number[][] = [];
+    for (let k = 0; k <= 8; k++) {
+      const th = (k / 8) * Math.PI * 2;
+      loop.push([LX + LR * Math.sin(th), LY + LR * (1 - Math.cos(th)), LZ - (34 * k) / 8]);
+    }
+    const C = [
+      [-380, 34, 170], [-250, 36, 232], ...loop, [110, 54, 206], [280, 150, 150], [372, 232, 10], [300, 84, -168],
+      [100, 128, -238], [-130, 64, -206], [-318, 132, -120], [-420, 60, 40],
+    ].map(([x, y, z]) => new THREE.Vector3(coaster.x + x, y, coaster.z + z));
+    const track = new THREE.CatmullRomCurve3(C, true, 'centripetal');
+    const N = 320;
+    const up = new THREE.Vector3(0, 1, 0);
+    const rails: THREE.Vector3[][] = [[], []];
+    // Querrichtung mitführen (parallel verschoben), damit die Schienen im Looping nicht kippen
+    const frames: { p: THREE.Vector3; t: THREE.Vector3; l: THREE.Vector3; nn: THREE.Vector3 }[] = [];
+    let l = new THREE.Vector3().crossVectors(up, track.getTangentAt(0)).normalize();
+    for (let i = 0; i < N; i++) {
+      const p = track.getPointAt(i / N), t = track.getTangentAt(i / N);
+      l = l.clone().addScaledVector(t, -l.dot(t)).normalize();
+      const nn = new THREE.Vector3().crossVectors(t, l).normalize();
+      frames.push({ p, t, l, nn });
+      rails[0].push(p.clone().addScaledVector(l, 9));
+      rails[1].push(p.clone().addScaledVector(l, -9));
+    }
+    for (const r of rails) {
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r, true), N * 2, 2.4, 8, true), goldSatin);
+      mesh.castShadow = true;
+      board.add(mesh);
+    }
+    const ties = inst(new THREE.BoxGeometry(24, 2.4, 4), lacquer, Math.ceil(N / 2));
+    const postList = frames.filter(({ p, t }, i) => {
+      if (i % 4 || Math.abs(t.y) > 0.5) return false;
+      const inLoop = Math.abs(p.x - coaster.x - LX) < LR + 20 && Math.abs(p.z - coaster.z - LZ + 17) < 40 && p.y > LY + 14;
+      return !inLoop;
+    });
+    const posts = inst(new THREE.CylinderGeometry(2.6, 3.4, 1, 8).translate(0, 0.5, 0), porcelain, postList.length);
+    frames.forEach(({ p, t, l: lat, nn }, i) => {
+      if (i % 2) return;
+      m4.makeBasis(lat, nn, t).setPosition(p.x - nn.x * 2.5, p.y - nn.y * 2.5, p.z - nn.z * 2.5);
+      ties.setMatrixAt(i / 2, m4);
+    });
+    postList.forEach(({ p }, i) => {
+      m4.compose(v3.set(p.x, 0, p.z), q4.identity(), s3.set(1, Math.max(1, p.y - 4), 1));
+      posts.setMatrixAt(i, m4);
+    });
+    // Zug: drei Wagen am Bahnhof
+    const carMat = new THREE.MeshPhysicalMaterial({ color: 0x8c4a3c, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 });
+    const carGeo = new THREE.BoxGeometry(30, 12, 22).translate(0, 8, 0);
+    const trimGeo = new THREE.BoxGeometry(31, 2, 23).translate(0, 14, 0);
+    for (let c = 0; c < 3; c++) {
+      const u = 0.012 + c * 0.012;
+      const p = track.getPointAt(u), t = track.getTangentAt(u);
+      const lat = new THREE.Vector3().crossVectors(up, t).normalize();
+      const nn = new THREE.Vector3().crossVectors(t, lat).normalize();
+      const car = new THREE.Group();
+      const shell = new THREE.Mesh(carGeo, c === 2 ? lacquer : carMat);
+      shell.castShadow = true;
+      car.add(shell, new THREE.Mesh(trimGeo, goldSatin));
+      // Länge entlang der Fahrtrichtung
+      car.matrixAutoUpdate = false;
+      car.matrix.makeBasis(t, nn, new THREE.Vector3().crossVectors(t, nn)).setPosition(p);
+      board.add(car);
+    }
+    // Bahnhof: flaches Dach auf vier Pfosten
+    {
+      const p = track.getPointAt(0.024), t = track.getTangentAt(0.024);
+      const st = new THREE.Group();
+      st.position.set(p.x, 0, p.z);
+      st.rotation.y = Math.atan2(-t.z, t.x);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(120, 5, 64), lacquer);
+      roof.position.y = p.y + 44;
+      roof.castShadow = true;
+      st.add(roof);
+      for (const [x, z] of [[-54, -28], [-54, 28], [54, -28], [54, 28]]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, p.y + 44, 8).translate(0, (p.y + 44) / 2, 0), porcelain);
+        post.position.set(x, 0, z);
+        post.castShadow = true;
+        st.add(post);
+      }
+      board.add(st);
+    }
+  }
+
   // ---- Drehscheibe
   const wheel = new THREE.Group();
   wheel.position.set(WHEEL.x, 0, WHEEL.z);
@@ -1109,8 +1378,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
 
   // ---- Figuren
   const pMats = pieceMaterials();
-  const pieceGold = gold.clone();
-  const pieces = [0, 1, 2, 3].map((i) => pieceMesh(i, pMats, pieceGold));
+  const pieces = [0, 1, 2, 3].map((i) => pieceMesh(i, pMats));
   const pieceHolder = new THREE.Group();
   pieceHolder.visible = false;
   board.add(pieceHolder);
@@ -1145,11 +1413,12 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
   // und unten für die Bedienleiste bleibt.
   const fitCam = new THREE.PerspectiveCamera(30, 1, 20, 20000);
   const cornersPath: THREE.Vector3[] = [];
-  for (let s = -half; s <= TRACK_LEN + half; s += 80) {
-    const [x, z, tx, tz] = trackAt(s);
-    const o = WAY_W / 2 + 10;
-    cornersPath.push(new THREE.Vector3(x - tz * o, 0, z + tx * o), new THREE.Vector3(x + tz * o, 0, z - tx * o), new THREE.Vector3(x, 30, z));
-  }
+  for (let w = 0; w < CURVES.length; w++)
+    for (let s = w ? 0 : -half; s <= LENS[w] + halfOf[w]; s += 80) {
+      const [x, z, tx, tz] = trackAt(s, w);
+      const o = WAY_W / 2 + 10;
+      cornersPath.push(new THREE.Vector3(x - tz * o, 0, z + tx * o), new THREE.Vector3(x + tz * o, 0, z - tx * o), new THREE.Vector3(x, 30, z));
+    }
   for (const a of [0, 1, 2, 3]) {
     const ang = (a * Math.PI) / 2;
     cornersPath.push(new THREE.Vector3(WHEEL.x + Math.cos(ang) * (WR + 30), 40, WHEEL.z + Math.sin(ang) * (WR + 30)));
@@ -1200,15 +1469,19 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     return { tx, tz, az, el, d };
   }
   function followGoal(i: number) {
-    const s = fieldS[i];
-    const [x, z, tx, tz] = trackAt(s);
+    let [x, z, tx, tz] = fieldAt(i);
+    // an der Abzweigung weiter weg und etwas voraus, damit beide Arme im Bild sind
+    const wide = i === fork ? 1 : 0;
+    const ahead = (portrait() ? 110 : 260) * wide;
+    x += tx * ahead;
+    z += tz * ahead;
     // Kamera hinter der Figur, der Weg läuft ins Bild hinein
     const az = Math.atan2(-tz, -tx);
-    if (portrait()) return { tx: x - tx * 50, tz: z - tz * 50, az: unwrap(az), el: 1.12, d: 1700 };
+    if (portrait()) return { tx: x - tx * 50, tz: z - tz * 50, az: unwrap(az), el: 1.12 + 0.12 * wide, d: 1700 * (1 + 0.45 * wide) };
     // Feld links der Mitte, rechts bleibt Platz für das Infofenster
     const rx = -tz, rz = tx;
     const side = 170;
-    return { tx: x + tx * 60 + rx * side, tz: z + tz * 60 + rz * side, az: unwrap(az), el: 0.9, d: size.w > 1600 ? 1250 : 1350 };
+    return { tx: x + tx * 60 + rx * side, tz: z + tz * 60 + rz * side, az: unwrap(az), el: 0.9 + 0.15 * wide, d: (size.w > 1600 ? 1250 : 1350) * (1 + 0.5 * wide) };
   }
   // Azimut ohne Sprünge
   function unwrap(a: number) {
@@ -1377,11 +1650,14 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
   }
 
   async function hop(from: number, to: number, dur: number) {
-    const s0 = fieldS[from], s1 = fieldS[to];
+    // im Stamm entlang des Stamms, zwischen Abzweigung und Ziel entlang des Arms
+    const w = fieldW[from] || fieldW[to];
+    const s0 = fieldW[from] === w ? fieldS[from] : 0;
+    const s1 = fieldW[to] === w ? fieldS[to] : 0;
     await run(dur, (t) => {
       const e = easeInOut(t);
       const s = s0 + (s1 - s0) * e;
-      const [x, z, tx, tz] = trackAt(s);
+      const [x, z, tx, tz] = trackAt(s, w);
       const dir = Math.sign(s1 - s0) || 1;
       const yaw = Math.atan2(-tz * dir, tx * dir);
       pieceHolder.rotation.y = unwrapAround(yaw, pieceHolder.rotation.y) * 1;
@@ -1389,7 +1665,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       pieceHolder.position.set(x, PH + h, z);
       pieceHolder.rotation.z = 0;
       pieceHolder.rotation.x = Math.sin(Math.PI * t) * 0.08;
-      setPieceShadow(h, tileTop(s));
+      setPieceShadow(h, tileTop(s, w));
     });
     pieceHolder.rotation.x = 0;
     cur = to;
@@ -1399,7 +1675,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     if (pieceIdx < 0) return;
     cur = clamp(i, 0, n - 1);
     const p = fieldPos[cur];
-    const [, , tx, tz] = trackAt(fieldS[cur]);
+    const [, , tx, tz] = fieldAt(cur);
     pieceHolder.position.set(p.x, PH, p.z);
     pieceHolder.rotation.set(0, Math.atan2(-tz, tx), 0);
     setPieceShadow(0);
@@ -1407,15 +1683,26 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     Object.assign(cam, camGoal);
     dirty = true;
   }
+  /** Felder von a nach b (ohne a). Ist ein Ziel beteiligt, führt der Weg über die Abzweigung. */
+  function route(a: number, b: number) {
+    const r: number[] = [];
+    if (a === b) return r;
+    let c = a;
+    if (fieldW[c]) r.push((c = fork));
+    if (fieldW[b]) {
+      while (c !== fork) r.push((c += Math.sign(fork - c)));
+      if (c !== b) r.push(b);
+    } else while (c !== b) r.push((c += Math.sign(b - c)));
+    return r;
+  }
   let walking = false;
   async function walkTo(to: number) {
     if (walking || pieceIdx < 0) return;
     walking = true;
     to = clamp(to, 0, n - 1);
-    const steps = Math.abs(to - cur);
-    const dur = steps > 1 ? 420 : 620;
-    while (cur !== to) {
-      const nxt = cur + Math.sign(to - cur);
+    const path = route(cur, to);
+    const dur = path.length > 1 ? 420 : 620;
+    for (const nxt of path) {
       // Kamera schon mitnehmen
       if (mode === 'follow') {
         Object.assign(camGoal, followGoal(nxt));
@@ -1495,11 +1782,14 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
     });
 
     // Leuchtrand am nächsten Feld atmet
-    const ringMat = nextRing.material as THREE.MeshBasicMaterial;
-    if (nextIndex !== null && !walking) {
-      if (haloFor !== nextIndex) {
-        nextRing.geometry = haloGeos[nextIndex];
-        haloFor = nextIndex;
+    if (nextIndex.length && !walking) {
+      const key = nextIndex.join();
+      if (haloFor !== key) {
+        nextRings.forEach((r, k) => {
+          r.visible = k < nextIndex.length;
+          if (r.visible) r.geometry = haloGeos[nextIndex[k]];
+        });
+        haloFor = key;
       }
       const ph = RM() ? 0.5 : (Math.sin(now / 520) + 1) / 2;
       const goal = 0.45 + ph * 0.45;
@@ -1598,7 +1888,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       clickableFn = fn;
     },
     setNext(i) {
-      nextIndex = i;
+      nextIndex = i === null ? [] : Array.isArray(i) ? i : [i];
       dirty = true;
     },
     current: () => cur,
@@ -1607,7 +1897,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       pieceShadow.visible = false;
       pieceIdx = -1;
       cur = 0;
-      nextIndex = null;
+      nextIndex = [];
       mode = 'overview';
       setGoal();
     },
@@ -1641,30 +1931,15 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       og.closePath();
       og.fillStyle = dark[k % 4] ? 'rgb(0,40,0)' : 'rgb(0,80,0)';
       og.fill();
-      // Figur als Silhouette, Kopf nach außen
+      // Symbol der Figur, oben nach außen
       const mid = a0 + k * ((Math.PI * 2) / seg);
       const fi = k % 4;
       const draw = (x: CanvasRenderingContext2D, orm: boolean) => {
         x.save();
-        x.translate(C + Math.cos(mid) * RR * 0.58, C + Math.sin(mid) * RR * 0.58);
+        x.translate(C + Math.cos(mid) * RR * 0.56, C + Math.sin(mid) * RR * 0.56);
         x.rotate(mid + Math.PI / 2);
-        const sc = 2.7;
-        const pts = PIECE_PROFILES[fi];
-        const oy = (Math.max(...pts.map((p) => p[1])) * sc) / 2;
-        x.beginPath();
-        pts.forEach(([px, py], j) => (j ? x.lineTo(px * sc, -py * sc + oy) : x.moveTo(px * sc, -py * sc + oy)));
-        for (let j = pts.length - 1; j >= 0; j--) x.lineTo(-pts[j][0] * sc, -pts[j][1] * sc + oy);
-        x.closePath();
-        if (orm) {
-          x.fillStyle = fi === 0 ? 'rgb(0,45,255)' : fi === 3 ? 'rgb(0,60,30)' : fi === 1 ? 'rgb(0,20,0)' : 'rgb(0,70,0)';
-          x.fill();
-        } else {
-          x.fillStyle = pieceInk[fi];
-          x.fill();
-          x.lineWidth = 2;
-          x.strokeStyle = dark[k % 4] ? 'rgba(214,178,115,0.55)' : 'rgba(34,30,27,0.35)';
-          x.stroke();
-        }
+        x.fillStyle = x.strokeStyle = orm ? (fi === 0 ? 'rgb(0,45,0)' : fi === 3 ? 'rgb(0,60,30)' : fi === 1 ? 'rgb(0,20,0)' : 'rgb(0,70,0)') : pieceInk[fi];
+        drawIcon(x, PIECE_ICONS[fi], 0, 0, 170);
         x.restore();
       };
       draw(g, false);
@@ -1677,7 +1952,7 @@ export function createBoardScene(host: HTMLElement, fields: Field[]): BoardScene
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillStyle = dark[k % 4] ? '#eee6d6' : '#33443a';
-      g.fillText(['Messing', 'Tanne', 'Porzellan', 'Nebelblau'][fi], 0, 0);
+      g.fillText(PIECE_LABELS[fi], 0, 0);
       g.restore();
     }
     // Goldlinien zwischen den Segmenten und Ringe
